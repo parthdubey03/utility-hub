@@ -1,51 +1,57 @@
-import { ShieldCheck, BadgeIndianRupee, Clock, Headphones, Star, MapPin } from 'lucide-react';
+"use client";
 
-const reasons = [
-  {
-    icon: ShieldCheck,
-    title: 'Verified Technicians',
-    description: 'Every technician undergoes background verification and skill assessment before joining our network.',
-    color: 'text-blue-600',
-    bg: 'bg-blue-50',
-  },
-  {
-    icon: BadgeIndianRupee,
-    title: 'Transparent Pricing',
-    description: 'Upfront pricing before work begins. No hidden charges. You approve the quote before we start.',
-    color: 'text-green-600',
-    bg: 'bg-green-50',
-  },
-  {
-    icon: Clock,
-    title: 'Fast Response',
-    description: 'Same-day service available in most cities. Our technicians reach you within 2 hours of booking.',
-    color: 'text-orange-600',
-    bg: 'bg-orange-50',
-  },
-  {
-    icon: Headphones,
-    title: '7-Day Support',
-    description: 'Our customer support team is available 7 days a week to help you with any questions or concerns.',
-    color: 'text-sky-600',
-    bg: 'bg-sky-50',
-  },
-  {
-    icon: Star,
-    title: 'Service Warranty',
-    description: 'All repairs come with a minimum 3-month warranty. If the issue recurs, we fix it for free.',
-    color: 'text-yellow-600',
-    bg: 'bg-yellow-50',
-  },
-  {
-    icon: MapPin,
-    title: 'Doorstep Service',
-    description: 'No need to carry your appliance anywhere. We come to your home at your preferred time slot.',
-    color: 'text-rose-600',
-    bg: 'bg-rose-50',
-  },
-];
+import Image from 'next/image';
+import { ShieldCheck, BadgeIndianRupee, Clock, Headphones, Star, MapPin } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 export default function WhyChooseUs() {
+  const t = useTranslations('home.whyUs');
+
+  const reasons = [
+    {
+      icon: ShieldCheck,
+      title: t('reasons.verified.title'),
+      description: t('reasons.verified.desc'),
+      color: 'text-blue-600',
+      bg: 'bg-blue-50',
+    },
+    {
+      icon: BadgeIndianRupee,
+      title: t('reasons.pricing.title'),
+      description: t('reasons.pricing.desc'),
+      color: 'text-green-600',
+      bg: 'bg-green-50',
+    },
+    {
+      icon: Clock,
+      title: t('reasons.response.title'),
+      description: t('reasons.response.desc'),
+      color: 'text-orange-600',
+      bg: 'bg-orange-50',
+    },
+    {
+      icon: Headphones,
+      title: t('reasons.support.title'),
+      description: t('reasons.support.desc'),
+      color: 'text-sky-600',
+      bg: 'bg-sky-50',
+    },
+    {
+      icon: Star,
+      title: t('reasons.warranty.title'),
+      description: t('reasons.warranty.desc'),
+      color: 'text-yellow-600',
+      bg: 'bg-yellow-50',
+    },
+    {
+      icon: MapPin,
+      title: t('reasons.doorstep.title'),
+      description: t('reasons.doorstep.desc'),
+      color: 'text-rose-600',
+      bg: 'bg-rose-50',
+    },
+  ];
+
   return (
     <section className="py-20 bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -53,26 +59,30 @@ export default function WhyChooseUs() {
           {/* Left */}
           <div>
             <span className="inline-block bg-blue-50 text-blue-700 text-xs font-semibold px-3 py-1 rounded-full mb-4 uppercase tracking-wide">
-              Why Us
+              {t('badge')}
             </span>
             <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">
-              Built for Indian Households. <span className="text-blue-600">Trusted by Thousands.</span>
+              {t.rich('title', {
+                trusted: (chunks) => <span className="text-blue-600">{chunks}</span>
+              })}
             </h2>
             <p className="text-gray-500 text-lg leading-relaxed mb-8">
-              We understand the challenges of finding reliable home service providers in smaller cities. HomeFix brings you verified professionals with fair pricing — every single time.
+              {t('description')}
             </p>
 
             <div className="flex items-center gap-6 p-5 bg-white rounded-2xl shadow-sm border border-gray-100">
-              <img
+              <Image
                 src="https://images.pexels.com/photos/1216589/pexels-photo-1216589.jpeg?auto=compress&cs=tinysrgb&w=200"
-                alt="Happy customer"
+                alt="Happy customer in Alwar"
+                width={64}
+                height={64}
                 className="w-16 h-16 rounded-xl object-cover"
               />
               <div>
                 <p className="text-gray-700 text-sm font-medium italic">
-                  "The technician was on time, explained everything clearly and fixed my AC in one visit. Much better than local repair shops!"
+                  "{t('testimonial')}"
                 </p>
-                <p className="text-blue-600 text-xs font-semibold mt-2">— Sunita Agarwal, Indore</p>
+                <p className="text-blue-600 text-xs font-semibold mt-2">— {t('customer')}</p>
               </div>
             </div>
           </div>

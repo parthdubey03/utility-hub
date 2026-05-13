@@ -1,0 +1,220 @@
+{
+  "common": {
+    "brand": "Utility Hub",
+    "bookNow": "Book Now",
+    "bookAService": "Book a Service",
+    "home": "Home",
+    "services": "Services",
+    "footer": {
+      "reliable": "Reliable home services at transparent pricing. Serving Alwar, Rajasthan with verified, professional technicians.",
+      "ourServices": "Our Services",
+      "whyChooseUs": "Why Choose Us",
+      "contactUs": "Contact Us",
+      "supportEmail": "support@utilityhub.in",
+      "rights": "© 2025 Utility Hub. All rights reserved.",
+      "privacy": "Privacy Policy",
+      "terms": "Terms of Service",
+      "admin": "Admin"
+    }
+  },
+  "home": {
+    "hero": {
+      "badge": "Serving Alwar, Rajasthan",
+      "title": "Home Services",
+      "doneRight": "Done Right.",
+      "inAlwar": "In Alwar City.",
+      "description": "Book verified technicians for AC, appliance repairs, plumbing, electrical and more — at transparent, upfront pricing. No surprises.",
+      "searchPlaceholder": "Search services (AC, plumber...)",
+      "search": "Search",
+      "popular": "Popular: AC Repair, Electrician, Plumbing, Home Cleaning",
+      "activeWorkers": "Technicians Active in Alwar"
+    },
+    "services": {
+      "badge": "All Services",
+      "title": "What Can We Help You With?",
+      "description": "From appliance repair to home cleaning — professional technicians at your doorstep.",
+      "viewAll": "View all services",
+      "startingFrom": "Starting From",
+      "searchPlaceholder": "Search services...",
+      "showingCount": "Showing {count} services",
+      "noResults": "No services found for \"{query}\"",
+      "clearFilters": "Clear filters",
+      "bookNow": "Book Now",
+      "categories": {
+        "all": "All Services",
+        "ac": "AC Repair",
+        "fridge": "Refrigerator",
+        "washing": "Washing Machine",
+        "microwave": "Microwave",
+        "tv": "LED TV",
+        "beauty": "Beauty",
+        "plumbing": "Plumbing",
+        "electrician": "Electrician",
+        "cleaning": "Cleaning"
+      }
+    },
+    "whyUs": {
+      "badge": "Why Us",
+      "title": "Built for Alwar Households. <trusted>Trusted by Thousands.</trusted>",
+      "description": "We understand the challenges of finding reliable home service providers. Utility Hub brings you verified professionals with fair pricing to Alwar — every single time.",
+      "testimonial": "The technician was on time, explained everything clearly and fixed my AC in one visit. Much better than local repair shops!",
+      "customer": "Sunita Agarwal, Alwar",
+      "reasons": {
+        "verified": {
+          "title": "Verified Technicians",
+          "desc": "Every technician undergoes background verification and skill assessment before joining our network."
+        },
+        "pricing": {
+          "title": "Transparent Pricing",
+          "desc": "Upfront pricing before work begins. No hidden charges. You approve the quote before we start."
+        },
+        "response": {
+          "title": "Fast Response",
+          "desc": "Same-day service available. Our technicians reach you within 2 hours of booking in Alwar."
+        },
+        "support": {
+          "title": "7-Day Support",
+          "desc": "Our customer support team is available 7 days a week to help you with any questions or concerns."
+        },
+        "warranty": {
+          "title": "Service Warranty",
+          "desc": "All repairs come with a minimum 3-month warranty. If the issue recurs, we fix it for free."
+        },
+        "doorstep": {
+          "title": "Doorstep Service",
+          "desc": "No need to carry your appliance anywhere. We come to your home at your preferred time slot."
+        }
+      }
+    }
+  },
+  "booking": {
+    "title": "Book a Service",
+    "subtitle": "Fill in the details below. A technician will contact you to confirm.",
+    "personal": "Your Details",
+    "serviceDetails": "Service Details",
+    "fullName": "Full Name",
+    "phone": "Mobile Number",
+    "address": "Full Address",
+    "city": "City",
+    "serviceRequired": "Service Required",
+    "preferredDate": "Preferred Date",
+    "preferredTime": "Preferred Time Slot",
+    "problem": "Describe the Problem",
+    "noPayment": "No payment required now",
+    "confirm": "Confirm Booking",
+    "submitting": "Submitting...",
+    "trust": {
+      "noAdvance": "✓ No advance payment",
+      "verified": "✓ Verified technician",
+      "upfront": "✓ Upfront pricing",
+      "doorstep": "✓ Doorstep service"
+    },
+    "success": {
+      "title": "Booking Confirmed!",
+      "subtitle": "Your service request has been received successfully.",
+      "bookingId": "Booking ID",
+      "nextSteps": "What happens next?",
+      "steps": {
+        "received": "Booking request received",
+        "technicianCall": "Technician will call you within 30 minutes",
+        "completed": "Service completed at your preferred time"
+      },
+      "done": "Done",
+      "phoneNote": {
+        "title": "Keep your phone handy",
+        "desc": "Our assigned technician will call you on the number provided to confirm the appointment and discuss any specifics."
+      },
+      "supportCall": "Call Support: +91 88888 88888",
+      "backToHome": "Back to Home",
+      "browseServices": "Browse More Services"
+    }
+  },
+  "services": {
+    "ac-repair-service": {
+      "title": "AC Repair & Service",
+      "description": "Professional AC maintenance, repair & gas refill"
+    },
+    "refrigerator-repair": {
+      "title": "Refrigerator Repair",
+      "description": "Quick fridge repair for all brands & models"
+    },
+    "washing-machine-repair": {
+      "title": "Washing Machine Repair",
+      "description": "Expert washing machine service for all models"
+    },
+    "microwave-repair": {
+      "title": "Microwave Repair",
+      "description": "Quick microwave repair with warranty"
+    },
+    "led-tv-repair": {
+      "title": "LED TV Repair",
+      "description": "On-site TV repair for all brands"
+    },
+    "beauty-salon-at-home": {
+      "title": "Beauty Salon At Home",
+      "description": "Premium salon services at your doorstep"
+    },
+    "plumbing-services": {
+      "title": "Plumbing Services",
+      "description": "Certified plumbers for all household needs"
+    },
+    "electrician-services": {
+      "title": "Electrician Services",
+      "description": "Certified electricians for all home needs"
+    },
+    "home-cleaning": {
+      "title": "Home Cleaning",
+      "description": "Deep cleaning & regular housekeeping services"
+    }
+  },
+  "faq": {
+    "badge": "FAQ",
+    "title": "Frequently Asked Questions",
+    "subtitle": "Have questions? We have answers.",
+    "items": {
+      "howToBook": {
+        "q": "How do I book a service?",
+        "a": "Simply click \"Book Now\", fill in your details, select your service, and choose a preferred time. A technician will call you to confirm."
+      },
+      "verified": {
+        "q": "Are your technicians verified?",
+        "a": "Yes. Every technician on our platform undergoes identity verification, skill testing, and background checks before being onboarded."
+      },
+      "pricing": {
+        "q": "What is your pricing model?",
+        "a": "We charge a diagnostic visit fee (starts at ₹99) and provide a transparent quote before starting any repair work. You only pay if you approve the quote."
+      },
+      "warranty": {
+        "q": "Do you offer a warranty on repairs?",
+        "a": "Yes. All repairs come with a minimum 3-month warranty. If the same issue recurs within the warranty period, we fix it at no extra cost."
+      },
+      "cities": {
+        "q": "Which cities do you currently serve?",
+        "a": "We currently serve Alwar, Rajasthan and surrounding local areas."
+      },
+      "cancel": {
+        "q": "Can I cancel or reschedule a booking?",
+        "a": "Yes, you can reschedule up to 2 hours before your appointment by calling our support team. We will accommodate you at the earliest available slot."
+      },
+      "payment": {
+        "q": "How do I pay for the service?",
+        "a": "You can pay cash to the technician after the job is completed. Online payment options (UPI, card) will be available soon."
+      },
+      "satisfaction": {
+        "q": "What if I am not satisfied with the service?",
+        "a": "Customer satisfaction is our priority. If you are unhappy, contact us within 24 hours and we will send another technician at no extra charge."
+      }
+    }
+  },
+  "testimonials": {
+    "badge": "Customer Stories",
+    "title": "What Our Customers Say",
+    "subtitle": "Real reviews from real customers in Alwar City."
+  },
+  "cta": {
+    "title": "Need a Technician Today?",
+    "description": "Book online in 2 minutes or call us directly. Same-day service available.",
+    "bookOnline": "Book Online",
+    "callNow": "Call Now"
+  }
+}

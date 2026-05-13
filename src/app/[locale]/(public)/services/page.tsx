@@ -1,30 +1,33 @@
 "use client";
 
 import { useState, useEffect } from 'react';
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import Image from 'next/image';
 import { Search, Star } from 'lucide-react';
 import { getServices } from '@/services/services.service';
 import { Service, ServiceCategory } from '@/types';
-
-const categoryLabels: Record<ServiceCategory | 'all', string> = {
-  all: 'All Services',
-  'ac-repair': 'AC Repair',
-  'refrigerator-repair': 'Refrigerator',
-  'washing-machine-repair': 'Washing Machine',
-  'microwave-repair': 'Microwave',
-  'led-tv-repair': 'LED TV',
-  'beauty-salon': 'Beauty',
-  plumbing: 'Plumbing',
-  electrician: 'Electrician',
-  'home-cleaning': 'Cleaning',
-};
+import { useTranslations } from 'next-intl';
 
 export default function ServicesPage() {
+  const t = useTranslations('home.services');
+  const servicesT = useTranslations('services');
   const [services, setServices] = useState<Service[]>([]);
   const [search, setSearch] = useState('');
   const [activeCategory, setActiveCategory] = useState<ServiceCategory | 'all'>('all');
   const [loading, setLoading] = useState(true);
+
+  const categoryLabels: Record<ServiceCategory | 'all', string> = {
+    all: t('categories.all'),
+    'ac-repair': t('categories.ac'),
+    'refrigerator-repair': t('categories.fridge'),
+    'washing-machine-repair': t('categories.washing'),
+    'microwave-repair': t('categories.microwave'),
+    'led-tv-repair': t('categories.tv'),
+    'beauty-salon': t('categories.beauty'),
+    plumbing: t('categories.plumbing'),
+    electrician: t('categories.electrician'),
+    'home-cleaning': t('categories.cleaning'),
+  };
 
   useEffect(() => {
     getServices().then(res => {
@@ -45,16 +48,16 @@ export default function ServicesPage() {
       {/* Header */}
       <div className="bg-gradient-to-r from-blue-600 to-blue-800 py-14 px-4">
         <div className="max-w-7xl mx-auto text-center">
-          <h1 className="text-3xl sm:text-4xl font-bold text-white mb-3">Our Services</h1>
-          <p className="text-blue-200 mb-8">Professional technicians for every home need</p>
+          <h1 className="text-3xl sm:text-4xl font-bold text-white mb-3">{t('title')}</h1>
+          <p className="text-blue-200 mb-8">{t('description')}</p>
           <div className="max-w-lg mx-auto relative">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-black z-10" />
             <input
               type="text"
               value={search}
               onChange={e => setSearch(e.target.value)}
-              placeholder="Search services..."
-              className="w-full pl-11 pr-4 py-3.5 rounded-xl text-gray-800 text-sm outline-none shadow-lg"
+              placeholder={t('searchPlaceholder')}
+              className="w-full pl-11 pr-4 py-4 rounded-full bg-white text-black text-sm font-medium outline-none shadow-xl border-2 border-transparent focus:border-white/20 transition-all placeholder:text-black placeholder:font-normal"
             />
           </div>
         </div>
@@ -81,7 +84,7 @@ export default function ServicesPage() {
         {/* Results count */}
         {!loading && (
           <p className="text-sm text-gray-500 mb-6">
-            Showing <span className="font-semibold text-gray-800">{filtered.length}</span> services
+            {t('showingCount', { count: filtered.length })}
           </p>
         )}
 
@@ -95,13 +98,13 @@ export default function ServicesPage() {
             filtered.map(service => (
               <Link
                 key={service.id}
-                href={`/services/${service.slug}`}
+                href={{ pathname: '/services/[slug]', params: { slug: service.slug } } as any}
                 className="group bg-white rounded-2xl border border-gray-100 overflow-hidden hover:shadow-xl hover:border-blue-100 transition-all duration-300"
               >
                 <div className="relative h-48 overflow-hidden">
                   <Image
                     src={service.image}
-                    alt={service.title}
+                    alt={servicesT(`${service.slug}.title` as any)}
                     fill
                     className="object-cover group-hover:scale-105 transition-transform duration-500"
                   />
@@ -115,28 +118,19 @@ export default function ServicesPage() {
 
                 <div className="p-5">
                   <h3 className="font-bold text-gray-900 mb-1.5 group-hover:text-blue-600 transition-colors">
-                    {service.title}
+                    {servicesT(`${service.slug}.title` as any)}
                   </h3>
-                  <p className="text-gray-500 text-sm mb-4 line-clamp-2">{service.description}</p>
-
-                  {service.serviceInclusions && service.serviceInclusions.length > 0 && (
-                    <div className="mb-4 space-y-1">
-                      {service.serviceInclusions.slice(0, 3).map(inc => (
-                        <div key={inc} className="flex items-center gap-1.5 text-xs text-gray-500">
-                          <div className="w-1.5 h-1.5 bg-green-500 rounded-full" />
-                          {inc}
-                        </div>
-                      ))}
-                    </div>
-                  )}
+                  <p className="text-gray-500 text-sm mb-4 line-clamp-2">
+                    {servicesT(`${service.slug}.description` as any)}
+                  </p>
 
                   <div className="flex items-center justify-between border-t border-gray-100 pt-4">
                     <div>
-                      <span className="text-xs text-gray-400">Starting from</span>
+                      <span className="text-xs text-gray-400">{t('startingFrom')}</span>
                       <p className="text-blue-600 font-bold text-lg">₹{service.startingPrice}</p>
                     </div>
                     <span className="bg-blue-50 text-blue-600 text-xs font-semibold px-3 py-1.5 rounded-lg group-hover:bg-blue-600 group-hover:text-white transition-colors">
-                      Book Now
+                      {t('bookNow')}
                     </span>
                   </div>
                 </div>
@@ -147,9 +141,9 @@ export default function ServicesPage() {
 
         {!loading && filtered.length === 0 && (
           <div className="text-center py-20">
-            <p className="text-gray-400 text-lg">No services found for "{search}"</p>
+            <p className="text-gray-400 text-lg">{t('noResults', { query: search })}</p>
             <button onClick={() => { setSearch(''); setActiveCategory('all'); }} className="mt-3 text-blue-600 font-medium text-sm">
-              Clear filters
+              {t('clearFilters')}
             </button>
           </div>
         )}

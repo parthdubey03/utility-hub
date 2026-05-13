@@ -4,7 +4,7 @@ export const bookingSchema = z.object({
   fullName: z.string().min(2, 'Name must be at least 2 characters').max(100),
   phoneNumber: z.string().regex(/^[6-9]\d{9}$/, 'Enter a valid 10-digit Indian mobile number'),
   address: z.string().min(10, 'Please enter a complete address').max(200),
-  city: z.string().min(2, 'City is required').max(50),
+  city: z.string().max(50).optional(),
   serviceCategory: z.enum([
     'ac-repair', 'refrigerator-repair', 'washing-machine-repair',
     'microwave-repair', 'led-tv-repair', 'beauty-salon',

@@ -1,20 +1,25 @@
 "use client";
 
 import { useState, useEffect } from 'react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { Menu, X, Phone, Wrench } from 'lucide-react';
-
-const navLinks = [
-  { label: 'Home', href: '/' },
-  { label: 'Services', href: '/services' },
-  { label: 'Book a Service', href: '/book' },
-];
+import { Link, usePathname, useRouter } from '../../i18n/navigation';
+import { useParams } from 'next/navigation';
+import { Menu, X, Phone, Wrench, Globe } from 'lucide-react';
+import { useTranslations, useLocale } from 'next-intl';
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const t = useTranslations('common');
+  const locale = useLocale();
   const pathname = usePathname();
+  const router = useRouter();
+  const params = useParams();
+
+  const navLinks = [
+    { label: t('home'), href: '/' },
+    { label: t('services'), href: '/services' },
+    { label: t('bookAService'), href: '/book' },
+  ];
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -25,6 +30,15 @@ export default function Navbar() {
   useEffect(() => {
     setMenuOpen(false);
   }, [pathname]);
+
+  const toggleLocale = () => {
+    const nextLocale = locale === 'en' ? 'hi' : 'en';
+    router.replace(
+      // @ts-expect-error - Dynamic params are required for some routes
+      { pathname, params },
+      { locale: nextLocale }
+    );
+  };
 
   return (
     <nav
@@ -40,7 +54,7 @@ export default function Navbar() {
               <Wrench className="w-4 h-4 text-white" />
             </div>
             <span className="text-xl font-bold text-gray-900">
-              Home<span className="text-blue-600">Fix</span>
+              Utility <span className="text-blue-600">Hub</span>
             </span>
           </Link>
 
@@ -49,7 +63,7 @@ export default function Navbar() {
             {navLinks.map(link => (
               <Link
                 key={link.href}
-                href={link.href}
+                href={link.href as any}
                 className={`text-sm font-medium transition-colors hover:text-blue-600 ${
                   pathname === link.href ? 'text-blue-600' : 'text-gray-600'
                 }`}
@@ -59,8 +73,17 @@ export default function Navbar() {
             ))}
           </div>
 
-          {/* CTA */}
-          <div className="hidden md:flex items-center gap-3">
+          {/* CTA & Locale */}
+          <div className="hidden md:flex items-center gap-6">
+            <button
+              onClick={toggleLocale}
+              type="button"
+              className="flex items-center gap-1.5 text-xs font-bold text-gray-500 hover:text-blue-600 transition-colors uppercase tracking-wider border-r border-gray-200 pr-4"
+            >
+              <Globe className="w-3.5 h-3.5" />
+              {locale === 'en' ? 'हिंदी' : 'English'}
+            </button>
+
             <a
               href="tel:+918888888888"
               className="flex items-center gap-2 text-sm text-gray-600 hover:text-blue-600 transition-colors"
@@ -72,18 +95,28 @@ export default function Navbar() {
               href="/book"
               className="bg-blue-600 text-white text-sm font-semibold px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"
             >
-              Book Now
+              {t('bookNow')}
             </Link>
           </div>
 
-          {/* Mobile Toggle */}
-          <button
-            className="md:hidden p-2 rounded-lg text-gray-600 hover:bg-gray-100 transition-colors"
-            onClick={() => setMenuOpen(v => !v)}
-            aria-label="Toggle menu"
-          >
-            {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
+          {/* Mobile Toggle & Locale */}
+          <div className="flex items-center gap-1 md:hidden">
+            <button
+              onClick={toggleLocale}
+              type="button"
+              className="flex items-center gap-1.5 text-[10px] font-bold text-gray-500 p-2 uppercase tracking-tighter"
+            >
+              <Globe className="w-3.5 h-3.5" />
+              {locale === 'en' ? 'हिंदी' : 'English'}
+            </button>
+            <button
+              className="p-2 rounded-lg text-gray-600 hover:bg-gray-100 transition-colors"
+              onClick={() => setMenuOpen(v => !v)}
+              aria-label="Toggle menu"
+            >
+              {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+          </div>
         </div>
       </div>
 
@@ -94,7 +127,7 @@ export default function Navbar() {
             {navLinks.map(link => (
               <Link
                 key={link.href}
-                href={link.href}
+                href={link.href as any}
                 className={`block px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                   pathname === link.href
                     ? 'bg-blue-50 text-blue-600'
@@ -113,6 +146,12 @@ export default function Navbar() {
                 +91 88888 88888
               </a>
             </div>
+            <Link
+              href="/book"
+              className="block w-full text-center bg-blue-600 text-white text-sm font-semibold px-4 py-3 rounded-xl mt-4"
+            >
+              {t('bookNow')}
+            </Link>
           </div>
         </div>
       )}

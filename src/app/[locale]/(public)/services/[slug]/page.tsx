@@ -189,7 +189,7 @@ export default async function ServiceDetailPage({ params }: Props) {
             {/* Why Choose Us mini */}
             <div className="bg-gradient-to-r from-blue-50 to-sky-50 rounded-2xl p-6 border border-blue-100">
               <h2 className="text-xl font-bold text-gray-900 mb-4">
-                Why Book With HomeFix?
+                Why Book With Utility Hub?
               </h2>
               <div className="grid sm:grid-cols-2 gap-4">
                 {[

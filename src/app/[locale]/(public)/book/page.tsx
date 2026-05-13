@@ -3,42 +3,45 @@
 import { useState, useEffect, Suspense } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from '@/i18n/navigation';
+import { useSearchParams } from 'next/navigation';
 import { User, MapPin, Building, Calendar, MessageSquare, ChevronDown, Loader2, CheckCircle } from 'lucide-react';
 import { bookingSchema, BookingFormData } from '@/validations/booking.schema';
 import { createBooking } from '@/services/booking.service';
 import { useBookingStore } from '@/store/bookingStore';
 import { ServiceCategory } from '@/types';
 import { cn } from '@/lib/utils';
-
-const serviceOptions: { value: ServiceCategory; label: string }[] = [
-  { value: 'ac-repair', label: 'AC Repair & Service' },
-  { value: 'refrigerator-repair', label: 'Refrigerator Repair' },
-  { value: 'washing-machine-repair', label: 'Washing Machine Repair' },
-  { value: 'microwave-repair', label: 'Microwave Repair' },
-  { value: 'led-tv-repair', label: 'LED TV Repair' },
-  { value: 'beauty-salon', label: 'Beauty Salon At Home' },
-  { value: 'plumbing', label: 'Plumbing Services' },
-  { value: 'electrician', label: 'Electrician Services' },
-  { value: 'home-cleaning', label: 'Home Cleaning' },
-];
-
-const timeSlots = [
-  '8:00 AM – 10:00 AM',
-  '10:00 AM – 12:00 PM',
-  '12:00 PM – 2:00 PM',
-  '2:00 PM – 4:00 PM',
-  '4:00 PM – 6:00 PM',
-  '6:00 PM – 8:00 PM',
-];
-
-const cities = ['Indore', 'Bhopal', 'Jabalpur', 'Gwalior', 'Ujjain', 'Ratlam', 'Sagar', 'Dewas', 'Other'];
+import { useTranslations } from 'next-intl';
 
 function BookingForm() {
+  const t = useTranslations('booking');
+  const commonT = useTranslations('common');
+  const servicesT = useTranslations('services');
   const [submitting, setSubmitting] = useState(false);
   const router = useRouter();
   const searchParams = useSearchParams();
   const { setLastBookingId } = useBookingStore();
+
+  const serviceOptions: { value: ServiceCategory; label: string }[] = [
+    { value: 'ac-repair', label: servicesT('ac-repair-service.title') },
+    { value: 'refrigerator-repair', label: servicesT('refrigerator-repair.title') },
+    { value: 'washing-machine-repair', label: servicesT('washing-machine-repair.title') },
+    { value: 'microwave-repair', label: servicesT('microwave-repair.title') },
+    { value: 'led-tv-repair', label: servicesT('led-tv-repair.title') },
+    { value: 'beauty-salon', label: servicesT('beauty-salon-at-home.title') },
+    { value: 'plumbing', label: servicesT('plumbing-services.title') },
+    { value: 'electrician', label: servicesT('electrician-services.title') },
+    { value: 'home-cleaning', label: servicesT('home-cleaning.title') },
+  ];
+
+  const timeSlots = [
+    '8:00 AM – 10:00 AM',
+    '10:00 AM – 12:00 PM',
+    '12:00 PM – 2:00 PM',
+    '2:00 PM – 4:00 PM',
+    '4:00 PM – 6:00 PM',
+    '6:00 PM – 8:00 PM',
+  ];
 
   const preselectedService = searchParams.get('service');
 
@@ -61,14 +64,15 @@ function BookingForm() {
       const match = serviceOptions.find(o => preselectedService.includes(o.value));
       if (match) setValue('serviceCategory', match.value);
     }
-  }, [preselectedService, setValue]);
+  }, [preselectedService, setValue, serviceOptions]);
 
   const selectedTime = watch('preferredTime');
 
   const onSubmit = async (data: BookingFormData) => {
     setSubmitting(true);
     try {
-      const res = await createBooking(data);
+      const { city: _, ...rest } = data;
+      const res = await createBooking({ ...rest, city: 'Alwar' });
       if (res.success && res.data) {
         setLastBookingId(res.data.id);
         router.push('/booking-success');
@@ -88,11 +92,11 @@ function BookingForm() {
       <div className="p-6 sm:p-8 border-b border-gray-100">
         <h2 className="font-bold text-gray-900 text-lg mb-5 flex items-center gap-2">
           <span className="w-6 h-6 bg-blue-600 text-white rounded-full text-xs flex items-center justify-center">1</span>
-          Your Details
+          {t('personal')}
         </h2>
         <div className="grid sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">Full Name</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1.5">{t('fullName')}</label>
             <div className="relative">
               <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
               <input
@@ -111,7 +115,7 @@ function BookingForm() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">Mobile Number</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1.5">{t('phone')}</label>
             <div className="relative">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">+91</span>
               <input
@@ -131,7 +135,7 @@ function BookingForm() {
           </div>
 
           <div className="sm:col-span-2">
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">Full Address</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1.5">{t('address')}</label>
             <div className="relative">
               <MapPin className="absolute left-3 top-3.5 w-4 h-4 text-gray-400" />
               <textarea
@@ -150,24 +154,16 @@ function BookingForm() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">City</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1.5">{t('city')}</label>
             <div className="relative">
               <Building className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-              <select
-                {...register('city')}
-                className={cn(
-                  'w-full pl-9 pr-3 py-3 rounded-xl border text-sm outline-none transition-colors appearance-none bg-white',
-                  errors.city
-                    ? 'border-red-400 bg-red-50'
-                    : 'border-gray-200 focus:border-blue-500'
-                )}
-              >
-                <option value="">Select city</option>
-                {cities.map(c => <option key={c} value={c}>{c}</option>)}
-              </select>
-              <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+              <input
+                type="text"
+                value="Alwar"
+                disabled
+                className="w-full pl-9 pr-3 py-3 rounded-xl border border-gray-200 bg-gray-50 text-gray-500 text-sm cursor-not-allowed"
+              />
             </div>
-            {errors.city && <p className="text-red-500 text-xs mt-1">{errors.city.message}</p>}
           </div>
         </div>
       </div>
@@ -176,11 +172,11 @@ function BookingForm() {
       <div className="p-6 sm:p-8 border-b border-gray-100">
         <h2 className="font-bold text-gray-900 text-lg mb-5 flex items-center gap-2">
           <span className="w-6 h-6 bg-blue-600 text-white rounded-full text-xs flex items-center justify-center">2</span>
-          Service Details
+          {t('serviceDetails')}
         </h2>
         <div className="grid sm:grid-cols-2 gap-4">
           <div className="sm:col-span-2">
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">Service Required</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1.5">{t('serviceRequired')}</label>
             <div className="relative">
               <select
                 {...register('serviceCategory')}
@@ -191,7 +187,7 @@ function BookingForm() {
                     : 'border-gray-200 focus:border-blue-500'
                 )}
               >
-                <option value="">Select a service</option>
+                <option value="">{t('serviceRequired')}</option>
                 {serviceOptions.map(o => (
                   <option key={o.value} value={o.value}>{o.label}</option>
                 ))}
@@ -202,7 +198,7 @@ function BookingForm() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">Preferred Date</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1.5">{t('preferredDate')}</label>
             <div className="relative">
               <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
               <input
@@ -221,7 +217,7 @@ function BookingForm() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">Preferred Time Slot</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1.5">{t('preferredTime')}</label>
             <div className="grid grid-cols-2 gap-2 mt-1">
               {timeSlots.map(slot => (
                 <button
@@ -244,13 +240,13 @@ function BookingForm() {
           </div>
 
           <div className="sm:col-span-2">
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">Describe the Problem</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1.5">{t('problem')}</label>
             <div className="relative">
               <MessageSquare className="absolute left-3 top-3.5 w-4 h-4 text-gray-400" />
               <textarea
                 {...register('problemDescription')}
                 rows={3}
-                placeholder="Please describe the issue you're facing. The more details, the better prepared our technician will be."
+                placeholder="Please describe the issue you're facing."
                 className={cn(
                   'w-full pl-9 pr-3 py-3 rounded-xl border text-sm outline-none transition-colors resize-none',
                   errors.problemDescription
@@ -269,7 +265,7 @@ function BookingForm() {
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="text-sm text-gray-500 text-center sm:text-left">
             <p className="flex items-center gap-1.5 text-green-600 font-medium">
-              <CheckCircle className="w-4 h-4" /> No payment required now
+              <CheckCircle className="w-4 h-4" /> {t('noPayment')}
             </p>
             <p className="mt-0.5">Our team will call you to confirm the booking.</p>
           </div>
@@ -281,10 +277,10 @@ function BookingForm() {
             {submitting ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-                Submitting...
+                {t('submitting')}
               </>
             ) : (
-              'Confirm Booking'
+              t('confirm')
             )}
           </button>
         </div>
@@ -294,12 +290,14 @@ function BookingForm() {
 }
 
 export default function BookingPage() {
+  const t = useTranslations('booking');
+
   return (
     <div className="min-h-screen bg-gray-50 pb-20">
       <div className="bg-gradient-to-r from-blue-600 to-blue-800 py-12 px-4">
         <div className="max-w-3xl mx-auto text-center">
-          <h1 className="text-3xl sm:text-4xl font-bold text-white mb-2">Book a Service</h1>
-          <p className="text-blue-200">Fill in the details below. A technician will contact you to confirm.</p>
+          <h1 className="text-3xl sm:text-4xl font-bold text-white mb-2">{t('title')}</h1>
+          <p className="text-blue-200">{t('subtitle')}</p>
         </div>
       </div>
 
@@ -307,12 +305,12 @@ export default function BookingPage() {
         {/* Trust indicators */}
         <div className="flex flex-wrap items-center justify-center gap-5 mb-8 text-sm text-gray-500">
           {[
-            '✓ No advance payment',
-            '✓ Verified technician',
-            '✓ Upfront pricing',
-            '✓ Doorstep service',
-          ].map(t => (
-            <span key={t} className="font-medium">{t}</span>
+            t('trust.noAdvance'),
+            t('trust.verified'),
+            t('trust.upfront'),
+            t('trust.doorstep'),
+          ].map(item => (
+            <span key={item} className="font-medium">{item}</span>
           ))}
         </div>
 

@@ -6,8 +6,16 @@ import PopularServices from "@/components/features/PopularServices";
 import Testimonials from "@/components/features/Testimonials";
 import CtaBanner from "@/components/features/CtaBanner";
 import FaqSection from "@/components/features/FaqSection";
+import { setRequestLocale } from 'next-intl/server';
 
-export default function HomePage() {
+export default async function HomePage({
+  params
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+
   return (
     <>
       <HeroSection />

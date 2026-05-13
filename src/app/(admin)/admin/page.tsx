@@ -29,17 +29,17 @@ function StatCard({
   change?: string;
 }) {
   return (
-    <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm flex items-center gap-4">
+    <div className="bg-white rounded-2xl p-4 sm:p-5 border border-gray-100 shadow-sm flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-3 sm:gap-4">
       <div
-        className={`w-12 h-12 rounded-xl flex items-center justify-center ${bg}`}
+        className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center shrink-0 ${bg}`}
       >
-        <Icon className={`w-6 h-6 ${color}`} />
+        <Icon className={`w-5 h-5 sm:w-6 sm:h-6 ${color}`} />
       </div>
       <div className="flex-1 min-w-0">
-        <p className="text-gray-400 text-xs font-medium">{label}</p>
-        <p className="text-2xl font-bold text-gray-900 mt-0.5">{value}</p>
+        <p className="text-gray-400 text-[10px] sm:text-xs font-medium uppercase tracking-wider">{label}</p>
+        <p className="text-xl sm:text-2xl font-bold text-gray-900 mt-0.5 leading-tight">{value}</p>
         {change && (
-          <p className="text-green-500 text-xs font-medium mt-0.5">{change}</p>
+          <p className="text-green-500 text-[10px] sm:text-xs font-medium mt-0.5">{change}</p>
         )}
       </div>
     </div>

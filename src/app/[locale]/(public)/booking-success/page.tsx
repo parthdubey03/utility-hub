@@ -1,17 +1,19 @@
 "use client";
 
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import { CheckCircle, Phone, Clock, ArrowRight, Home, MessageSquare } from 'lucide-react';
 import { useBookingStore } from '@/store/bookingStore';
-
-const steps = [
-  { icon: CheckCircle, text: 'Booking request received', done: true },
-  { icon: Phone, text: 'Technician will call you within 30 minutes', done: false },
-  { icon: Clock, text: 'Service completed at your preferred time', done: false },
-];
+import { useTranslations } from 'next-intl';
 
 export default function BookingSuccessPage() {
+  const t = useTranslations('booking.success');
   const { lastBookingId } = useBookingStore();
+
+  const steps = [
+    { icon: CheckCircle, text: t('steps.received'), done: true },
+    { icon: Phone, text: t('steps.technicianCall'), done: false },
+    { icon: Clock, text: t('steps.completed'), done: false },
+  ];
 
   return (
     <div className="min-h-screen bg-gray-50 flex items-center">
@@ -27,20 +29,20 @@ export default function BookingSuccessPage() {
         </div>
 
         <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-3">
-          Booking Confirmed!
+          {t('title')}
         </h1>
         <p className="text-gray-500 text-lg mb-2">
-          Your service request has been received successfully.
+          {t('subtitle')}
         </p>
         {lastBookingId && (
           <p className="text-sm text-gray-400 mb-8">
-            Booking ID: <span className="font-semibold text-gray-600">{lastBookingId}</span>
+            {t('bookingId')}: <span className="font-semibold text-gray-600">{lastBookingId}</span>
           </p>
         )}
 
         {/* What happens next */}
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 mb-8 text-left">
-          <h2 className="font-bold text-gray-900 mb-5">What happens next?</h2>
+          <h2 className="font-bold text-gray-900 mb-5">{t('nextSteps')}</h2>
           <div className="space-y-4">
             {steps.map((step, idx) => {
               const Icon = step.icon;
@@ -55,7 +57,7 @@ export default function BookingSuccessPage() {
                     </p>
                   </div>
                   {step.done && (
-                    <span className="text-xs bg-green-100 text-green-700 font-medium px-2.5 py-1 rounded-full">Done</span>
+                    <span className="text-xs bg-green-100 text-green-700 font-medium px-2.5 py-1 rounded-full">{t('done')}</span>
                   )}
                 </div>
               );
@@ -68,9 +70,9 @@ export default function BookingSuccessPage() {
           <div className="flex items-start gap-3 text-left">
             <MessageSquare className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
             <div>
-              <p className="text-blue-800 font-semibold text-sm mb-1">Keep your phone handy</p>
+              <p className="text-blue-800 font-semibold text-sm mb-1">{t('phoneNote.title')}</p>
               <p className="text-blue-600 text-sm">
-                Our assigned technician will call you on the number provided to confirm the appointment and discuss any specifics.
+                {t('phoneNote.desc')}
               </p>
             </div>
           </div>
@@ -83,7 +85,7 @@ export default function BookingSuccessPage() {
             className="flex items-center gap-2 bg-white border border-gray-200 text-gray-700 font-semibold px-6 py-3 rounded-xl hover:border-blue-300 hover:text-blue-600 transition-colors shadow-sm"
           >
             <Phone className="w-4 h-4" />
-            Call Support: +91 88888 88888
+            {t('supportCall')}
           </a>
         </div>
 
@@ -93,13 +95,13 @@ export default function BookingSuccessPage() {
             href="/"
             className="flex items-center gap-2 bg-blue-600 text-white font-semibold px-6 py-3 rounded-xl hover:bg-blue-700 transition-colors"
           >
-            <Home className="w-4 h-4" /> Back to Home
+            <Home className="w-4 h-4" /> {t('backToHome')}
           </Link>
           <Link
             href="/services"
             className="flex items-center gap-2 text-blue-600 font-semibold px-6 py-3 rounded-xl hover:bg-blue-50 transition-colors"
           >
-            Browse More Services <ArrowRight className="w-4 h-4" />
+            {t('browseServices')} <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
       </div>
