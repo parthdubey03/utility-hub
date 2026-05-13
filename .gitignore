@@ -14,10 +14,25 @@ dist-ssr
 .vscode/*
 !.vscode/extensions.json
 .idea
+# Tooling
+.bolt/
+.gemini/
+.next/
+out/
+
+# Production
+build/
+
+# Misc
 .DS_Store
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
+*.pem
+
+# Environment variables
 .env
+*.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Vercel
+.vercel
