@@ -1,37 +1,23 @@
 "use client";
 
 import { Link } from '../../i18n/navigation';
-import { AirVent, Refrigerator, WashingMachine, Microwave, Tv, Scissors, Wrench, Zap, Sparkles, ArrowRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { mockServices } from '@/mock/services.mock';
+import Image from 'next/image';
 
-const iconMap: Record<string, React.ElementType> = {
-  AirVent, Refrigerator, WashingMachine, Microwave, Tv, Scissors, Wrench, Zap, Sparkles,
+const imageMap: Record<string, string> = {
+  'ac-repair-service': '/images/ac-repair.png',
+  'refrigerator-repair': '/images/fridge-repair.png',
+  'washing-machine-repair': '/images/washing-machine.png',
+  'microwave-repair': '/images/microwave-repair.png',
+  'led-tv-repair': '/images/tv-repair.png',
+  'beauty-salon-at-home': '/images/salon-home.png',
+  'plumbing-services': '/images/plumbing.png',
+  'electrician-services': '/images/electrician.png',
+  'home-cleaning': '/images/home-cleaning.png',
 };
 
-const bgColors = [
-  'bg-blue-50 group-hover:bg-blue-100',
-  'bg-cyan-50 group-hover:bg-cyan-100',
-  'bg-teal-50 group-hover:bg-teal-100',
-  'bg-orange-50 group-hover:bg-orange-100',
-  'bg-slate-50 group-hover:bg-slate-100',
-  'bg-rose-50 group-hover:bg-rose-100',
-  'bg-sky-50 group-hover:bg-sky-100',
-  'bg-amber-50 group-hover:bg-amber-100',
-  'bg-green-50 group-hover:bg-green-100',
-];
-
-const iconColors = [
-  'text-blue-600',
-  'text-cyan-600',
-  'text-teal-600',
-  'text-orange-600',
-  'text-slate-600',
-  'text-rose-500',
-  'text-sky-600',
-  'text-amber-600',
-  'text-green-600',
-];
 
 export default function ServicesGrid() {
   const t = useTranslations('home.services');
@@ -54,15 +40,21 @@ export default function ServicesGrid() {
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
           {mockServices.map((service, idx) => {
-            const Icon = iconMap[service.icon] || Wrench;
+            const imagePath = imageMap[service.slug] || '/images/plumbing.png';
             return (
               <Link
                 key={service.id}
                 href={{ pathname: '/services/[slug]', params: { slug: service.slug } } as any}
                 className="group flex flex-col items-center text-center p-6 rounded-3xl border border-slate-100 bg-white hover:border-blue-300 hover:shadow-2xl hover:shadow-blue-200/40 hover:-translate-y-1 active:scale-95 transition-all duration-200 cursor-pointer shadow-sm relative overflow-hidden"
               >
-                <div className={`w-16 h-16 rounded-2xl flex items-center justify-center mb-4 transition-all duration-300 group-hover:scale-110 shadow-sm ${bgColors[idx % bgColors.length]}`}>
-                  <Icon className={`w-8 h-8 transition-transform duration-300 ${iconColors[idx % iconColors.length]}`} />
+                <div className="w-20 h-20 flex items-center justify-center mb-4 transition-all duration-300 group-hover:scale-110 relative">
+                  <Image
+                    src={imagePath}
+                    alt={servicesT(`${service.slug}.title` as any)}
+                    width={80}
+                    height={80}
+                    className="object-contain"
+                  />
                 </div>
                 <h3 className="text-[15px] font-extrabold text-slate-900 group-hover:text-blue-600 transition-colors leading-snug mb-1.5">
                   {servicesT(`${service.slug}.title` as any)}
