@@ -25,9 +25,14 @@ CREATE TABLE IF NOT EXISTS bookings (
 -- Create workers table
 CREATE TABLE IF NOT EXISTS workers (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  worker_id TEXT UNIQUE NOT NULL, -- Short readable ID (e.g. W-001)
   name TEXT NOT NULL,
   phone TEXT NOT NULL,
-  categories TEXT[] NOT NULL,
+  alternate_phone TEXT,
+  aadhaar_number TEXT NOT NULL,
+  pan_number TEXT,
+  full_address TEXT NOT NULL,
+  categories TEXT[] NOT NULL DEFAULT '{}',
   rating DECIMAL(3,2) DEFAULT 0.0,
   completed_jobs INTEGER DEFAULT 0,
   is_available BOOLEAN DEFAULT true,
@@ -58,9 +63,11 @@ CREATE POLICY "Public insert bookings" ON bookings FOR INSERT WITH CHECK (true);
 CREATE POLICY "Public update bookings" ON bookings FOR UPDATE USING (true);
 
 CREATE POLICY "Public read workers" ON workers FOR SELECT USING (true);
+CREATE POLICY "Public insert workers" ON workers FOR INSERT WITH CHECK (true);
+CREATE POLICY "Public update workers" ON workers FOR UPDATE USING (true);
 CREATE POLICY "Public read testimonials" ON testimonials FOR SELECT USING (true);
 
 -- Insert some mock workers
-INSERT INTO workers (name, phone, categories, rating, completed_jobs) VALUES
-('Rahul Sharma', '9876543210', ARRAY['ac-repair', 'electrician'], 4.8, 156),
-('Vikram Singh', '9876543211', ARRAY['plumbing'], 4.5, 89);
+INSERT INTO workers (worker_id, name, phone, aadhaar_number, full_address, categories, rating, completed_jobs) VALUES
+('W-001', 'Rahul Sharma', '9876543210', '123456789012', '123, Main St, New Delhi', ARRAY['ac-repair', 'electrician'], 4.8, 156),
+('W-002', 'Vikram Singh', '9876543211', '987654321098', '456, Park Ave, Mumbai', ARRAY['plumbing'], 4.5, 89);

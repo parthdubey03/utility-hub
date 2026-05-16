@@ -67,16 +67,7 @@ export const getWorkers = async (): Promise<ApiResponse<Worker[]>> => {
 
   return {
     success: true,
-    data: data.map(w => ({
-      id: w.id,
-      name: w.name,
-      phone: w.phone,
-      categories: w.categories,
-      rating: Number(w.rating),
-      completedJobs: w.completed_jobs,
-      isAvailable: w.is_available,
-      assignedBookings: [], // Can be populated if needed
-    })),
+    data: data.map(mapDbWorkerToWorker),
   };
 };
 
@@ -107,6 +98,85 @@ export const rescheduleBooking = async (
   };
 };
 
+export const getAvailableWorkers = async (date: string, time: string, currentBookingId?: string): Promise<ApiResponse<Worker[]>> => {
+  // 1. Get IDs of workers who are already assigned to a booking at this date and time
+  let busyQuery = supabase
+    .from("bookings")
+    .select("assigned_worker_id")
+    .eq("preferred_date", date)
+    .eq("preferred_time", time)
+    .not("assigned_worker_id", "is", null);
+
+  if (currentBookingId) {
+    busyQuery = busyQuery.neq("id", currentBookingId);
+  }
+
+  const { data: busyBookings, error: bError } = await busyQuery;
+
+  if (bError) return { success: false, error: bError.message };
+
+  const busyWorkerIds = busyBookings?.map(b => b.assigned_worker_id) || [];
+
+  // 2. Get all workers who are NOT in the busy list
+  let query = supabase.from("workers").select("*");
+  if (busyWorkerIds.length > 0) {
+    query = query.filter("id", "not.in", `(${busyWorkerIds.join(",")})`);
+  }
+
+  const { data: availableWorkers, error: wError } = await query.order("name");
+
+  if (wError) return { success: false, error: wError.message };
+
+  return {
+    success: true,
+    data: availableWorkers.map(mapDbWorkerToWorker),
+  };
+};
+
+export const createWorker = async (workerData: Partial<Worker>): Promise<ApiResponse<Worker>> => {
+  // 1. Generate a short worker ID (e.g. W-123)
+  const { count } = await supabase.from("workers").select("*", { count: "exact", head: true });
+  const worker_id = `W-${String((count || 0) + 1).padStart(3, '0')}`;
+
+  const { data, error } = await supabase
+    .from("workers")
+    .insert({
+      worker_id,
+      name: workerData.name,
+      phone: workerData.phone,
+      alternate_phone: workerData.alternatePhone,
+      aadhaar_number: workerData.aadhaarNumber,
+      pan_number: workerData.panNumber,
+      full_address: workerData.fullAddress,
+      categories: workerData.categories || [],
+    })
+    .select()
+    .single();
+
+  if (error) return { success: false, error: error.message };
+  return { success: true, data: mapDbWorkerToWorker(data) };
+};
+
+export const assignWorker = async (bookingId: string, workerId: string): Promise<ApiResponse<BookingRequest>> => {
+  const { data, error } = await supabase
+    .from("bookings")
+    .update({ 
+      assigned_worker_id: workerId,
+      status: "confirmed", // Automatically confirm when assigned
+      updated_at: new Date().toISOString() 
+    })
+    .eq("id", bookingId)
+    .select()
+    .single();
+
+  if (error) return { success: false, error: error.message };
+
+  return {
+    success: true,
+    data: mapDbBookingToBookingRequest(data),
+  };
+};
+
 // Helper to map snake_case DB fields to camelCase frontend types
 const mapDbBookingToBookingRequest = (dbBooking: any): BookingRequest => ({
   id: dbBooking.id,
@@ -123,4 +193,20 @@ const mapDbBookingToBookingRequest = (dbBooking: any): BookingRequest => ({
   assignedWorkerId: dbBooking.assigned_worker_id,
   createdAt: dbBooking.created_at,
   updatedAt: dbBooking.updated_at,
+});
+
+const mapDbWorkerToWorker = (w: any): Worker => ({
+  id: w.id,
+  workerId: w.worker_id,
+  name: w.name,
+  phone: w.phone,
+  alternatePhone: w.alternate_phone,
+  aadhaarNumber: w.aadhaar_number,
+  panNumber: w.pan_number,
+  fullAddress: w.full_address,
+  categories: w.categories || [],
+  rating: Number(w.rating),
+  completedJobs: w.completed_jobs,
+  isAvailable: w.is_available,
+  assignedBookings: [],
 });

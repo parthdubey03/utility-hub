@@ -47,8 +47,13 @@ export interface BookingRequest {
 
 export interface Worker {
   id: string;
+  workerId: string;
   name: string;
   phone: string;
+  alternatePhone?: string;
+  aadhaarNumber: string;
+  panNumber?: string;
+  fullAddress: string;
   categories: ServiceCategory[];
   rating: number;
   completedJobs: number;

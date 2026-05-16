@@ -1,13 +1,13 @@
 "use client";
 
 import { Link } from '@/i18n/navigation';
-import { CheckCircle, Phone, Clock, ArrowRight, Home, MessageSquare } from 'lucide-react';
+import { CheckCircle, Phone, Clock, ArrowRight, Home, MessageSquare, Calendar } from 'lucide-react';
 import { useBookingStore } from '@/store/bookingStore';
 import { useTranslations } from 'next-intl';
 
 export default function BookingSuccessPage() {
   const t = useTranslations('booking.success');
-  const { lastBookingId } = useBookingStore();
+  const { lastBookingId, currentBooking } = useBookingStore();
 
   const steps = [
     { icon: CheckCircle, text: t('steps.received'), done: true },
@@ -35,9 +35,32 @@ export default function BookingSuccessPage() {
           {t('subtitle')}
         </p>
         {lastBookingId && (
-          <p className="text-sm text-gray-400 mb-8">
+          <p className="text-sm text-gray-400 mb-6">
             {t('bookingId')}: <span className="font-semibold text-gray-600">{lastBookingId}</span>
           </p>
+        )}
+
+        {currentBooking && (
+          <div className="bg-blue-600 rounded-2xl p-6 mb-8 text-white shadow-xl shadow-blue-200 inline-block min-w-[300px]">
+            <p className="text-blue-100 text-xs font-bold uppercase tracking-widest mb-3 opacity-80">Appointment Slot</p>
+            <div className="flex items-center justify-center gap-6">
+              <div className="flex flex-col items-center gap-1">
+                <Calendar className="w-5 h-5 text-blue-200" />
+                <span className="text-lg font-bold">
+                  {new Date(currentBooking.preferredDate!).toLocaleDateString('en-IN', { 
+                    day: 'numeric', 
+                    month: 'short', 
+                    year: 'numeric' 
+                  })}
+                </span>
+              </div>
+              <div className="w-px h-10 bg-blue-500/50" />
+              <div className="flex flex-col items-center gap-1">
+                <Clock className="w-5 h-5 text-blue-200" />
+                <span className="text-lg font-bold">{currentBooking.preferredTime}</span>
+              </div>
+            </div>
+          </div>
         )}
 
         {/* What happens next */}
