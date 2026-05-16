@@ -9,7 +9,7 @@ export type ServiceCategory =
   | 'electrician'
   | 'home-cleaning';
 
-export type BookingStatus = 'pending' | 'confirmed' | 'in-progress' | 'completed' | 'cancelled';
+export type BookingStatus = 'pending' | 'confirmed' | 'in-progress' | 'completed' | 'cancelled' | 'rescheduled';
 
 export interface Service {
   id: string;
