@@ -36,7 +36,7 @@ export const mockTestimonials: Testimonial[] = [
     customerName: 'Neha Mishra',
     serviceType: 'Home Cleaning',
     rating: 5,
-    comment: 'Amazing cleaning job! My home looks brand new. The team was very thorough — they cleaned every corner including areas I usually miss. Super professional!',
+    comment: 'Amazing cleaning job! My home looks brand new. The team was very thorough - they cleaned every corner including areas I usually miss. Super professional!',
     date: '2025-02-02',
     city: 'Jaipur',
     image: 'https://images.pexels.com/photos/1239291/pexels-photo-1239291.jpeg?auto=compress&cs=tinysrgb&w=100',
