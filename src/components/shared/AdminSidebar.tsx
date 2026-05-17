@@ -1,8 +1,8 @@
 "use client";
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { LayoutDashboard, CalendarCheck, Users, ArrowLeft, Wrench, X } from 'lucide-react';
+import { usePathname, useRouter } from 'next/navigation';
+import { LayoutDashboard, CalendarCheck, Users, ArrowLeft, Wrench, X, LogOut } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const navItems = [
@@ -17,9 +17,17 @@ interface AdminSidebarProps {
 
 export default function AdminSidebar({ onClose }: AdminSidebarProps) {
   const pathname = usePathname();
+  const router = useRouter();
 
   const handleLinkClick = () => {
     if (onClose) onClose();
+  };
+
+  const handleLogout = () => {
+    // Clear the admin session cookie
+    document.cookie = "admin_session=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
+    router.push('/admin/login');
+    router.refresh();
   };
 
   return (
@@ -65,7 +73,14 @@ export default function AdminSidebar({ onClose }: AdminSidebarProps) {
         })}
       </nav>
 
-      <div className="px-3 pb-5 shrink-0">
+      <div className="px-3 pb-5 space-y-1 shrink-0">
+        <button
+          onClick={handleLogout}
+          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-red-400 hover:bg-red-500/10 transition-colors"
+        >
+          <LogOut className="w-4 h-4" />
+          Logout
+        </button>
         <Link
           href="/"
           onClick={handleLinkClick}

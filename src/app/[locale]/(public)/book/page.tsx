@@ -20,7 +20,7 @@ function BookingForm() {
   const [submitting, setSubmitting] = useState(false);
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { setLastBookingId } = useBookingStore();
+  const { setLastBookingId, setBooking } = useBookingStore();
 
   const serviceOptions: { value: ServiceCategory; label: string }[] = [
     { value: 'ac-repair', label: servicesT('ac-repair-service.title') },
@@ -75,6 +75,7 @@ function BookingForm() {
       const res = await createBooking({ ...rest, city: 'Alwar' });
       if (res.success && res.data) {
         setLastBookingId(res.data.id);
+        setBooking(res.data);
         router.push('/booking-success');
       }
     } finally {

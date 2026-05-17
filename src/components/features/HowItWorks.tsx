@@ -6,7 +6,7 @@ const steps = [
     step: '01',
     icon: Search,
     title: 'Select a Service',
-    description: 'Browse our services and select what you need — AC repair, plumbing, cleaning, and more.',
+    description: 'Browse our services and select what you need - AC repair, plumbing, cleaning, and more.',
     color: 'text-blue-600',
     bg: 'bg-blue-50',
     border: 'border-blue-200',

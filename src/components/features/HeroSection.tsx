@@ -142,7 +142,7 @@ export default function HeroSection() {
             </p>
           </motion.div>
 
-          {/* Right — Image Card */}
+          {/* Right - Image Card */}
           <motion.div
             className="relative hidden lg:block"
             initial={{ opacity: 0, scale: 0.95 }}

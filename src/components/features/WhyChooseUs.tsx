@@ -82,12 +82,12 @@ export default function WhyChooseUs() {
                 <p className="text-gray-700 text-sm font-medium italic">
                   "{t('testimonial')}"
                 </p>
-                <p className="text-blue-600 text-xs font-semibold mt-2">— {t('customer')}</p>
+                <p className="text-blue-600 text-xs font-semibold mt-2">- {t('customer')}</p>
               </div>
             </div>
           </div>
 
-          {/* Right — Grid */}
+          {/* Right - Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {reasons.map(r => {
               const Icon = r.icon;

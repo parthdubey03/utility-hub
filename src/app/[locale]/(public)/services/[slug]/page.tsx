@@ -127,7 +127,7 @@ export default async function ServiceDetailPage({ params }: Props) {
               href={`/book?service=${service.slug}`}
               className="bg-blue-600 text-white font-bold px-6 py-3 rounded-xl hover:bg-blue-700 transition-colors shadow-lg"
             >
-              Book Now — from ₹{service.startingPrice}
+              Book Now - from ₹{service.startingPrice}
             </Link>
           </div>
         </div>
@@ -286,7 +286,7 @@ export default async function ServiceDetailPage({ params }: Props) {
             )}
           </div>
 
-          {/* Sidebar — Pricing */}
+          {/* Sidebar - Pricing */}
           <div className="space-y-4">
             <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden sticky top-20">
               <div className="p-5 border-b border-gray-100">

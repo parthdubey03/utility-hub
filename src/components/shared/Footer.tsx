@@ -108,7 +108,6 @@ export default function Footer() {
           <div className="flex gap-5">
             <a href="#" className="text-xs text-gray-500 hover:text-gray-300 transition-colors">{t('privacy')}</a>
             <a href="#" className="text-xs text-gray-500 hover:text-gray-300 transition-colors">{t('terms')}</a>
-            <NextLink href="/admin" className="text-xs text-gray-500 hover:text-gray-300 transition-colors">{t('admin')}</NextLink>
           </div>
         </div>
       </div>
