@@ -12,6 +12,8 @@ import { useBookingStore } from '@/store/bookingStore';
 import { ServiceCategory } from '@/types';
 import { cn } from '@/lib/utils';
 import { useTranslations } from 'next-intl';
+import { getServices } from '@/services/services.service';
+import { formatCurrency } from '@/utils/format';
 
 function BookingForm() {
   const t = useTranslations('booking');
@@ -31,7 +33,6 @@ function BookingForm() {
     { value: 'beauty-salon', label: servicesT('beauty-salon-at-home.title') },
     { value: 'plumbing', label: servicesT('plumbing-services.title') },
     { value: 'electrician', label: servicesT('electrician-services.title') },
-    { value: 'home-cleaning', label: servicesT('home-cleaning.title') },
   ];
 
   const timeSlots = [
@@ -58,13 +59,30 @@ function BookingForm() {
     },
   });
 
-  // Map slug to category
+  const selectedPlanId = searchParams.get('plan');
+
+  // Map slug to category and prefill plan details in description
   useEffect(() => {
     if (preselectedService) {
       const match = serviceOptions.find(o => preselectedService.includes(o.value));
-      if (match) setValue('serviceCategory', match.value);
+      if (match) {
+        setValue('serviceCategory', match.value);
+        
+        // Find matching plan to prefill problem description
+        if (selectedPlanId) {
+          getServices().then(services => {
+            const serviceObj = services.find(s => s.slug === preselectedService);
+            if (serviceObj) {
+              const planObj = serviceObj.pricingPlans.find(p => p.id === selectedPlanId);
+              if (planObj) {
+                setValue('problemDescription', `Selected Plan: ${planObj.name} (${formatCurrency(planObj.price)})`);
+              }
+            }
+          });
+        }
+      }
     }
-  }, [preselectedService, setValue, serviceOptions]);
+  }, [preselectedService, selectedPlanId, setValue, serviceOptions]);
 
   const selectedTime = watch('preferredTime');
 

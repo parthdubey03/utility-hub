@@ -1,8 +1,7 @@
 "use client";
 
 import { Link } from '../../i18n/navigation';
-import NextLink from 'next/link';
-import { Phone, Mail, MapPin, Facebook, Instagram, Twitter, Wrench, CheckCircle } from 'lucide-react';
+import { Phone, Mail, MapPin, Instagram, Wrench, CheckCircle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 const serviceLinks = [
@@ -11,7 +10,6 @@ const serviceLinks = [
   { slug: 'washing-machine-repair', href: '/services/washing-machine-repair' },
   { slug: 'electrician-services', href: '/services/electrician-services' },
   { slug: 'plumbing-services', href: '/services/plumbing-services' },
-  { slug: 'home-cleaning', href: '/services/home-cleaning' },
 ];
 
 export default function Footer() {
@@ -37,14 +35,14 @@ export default function Footer() {
               {t('reliable')}
             </p>
             <div className="flex gap-3">
-              <a href="#" className="w-9 h-9 rounded-lg bg-gray-800 flex items-center justify-center hover:bg-blue-600 transition-colors">
-                <Facebook className="w-4 h-4" />
-              </a>
-              <a href="#" className="w-9 h-9 rounded-lg bg-gray-800 flex items-center justify-center hover:bg-blue-600 transition-colors">
+              <a
+                href="https://www.instagram.com/utility.service.hub?igsh=MWM0ZXdubW9mMXR5Zw=="
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-9 h-9 rounded-lg bg-gray-800 flex items-center justify-center hover:bg-blue-600 transition-colors text-white"
+                aria-label="Instagram"
+              >
                 <Instagram className="w-4 h-4" />
-              </a>
-              <a href="#" className="w-9 h-9 rounded-lg bg-gray-800 flex items-center justify-center hover:bg-blue-600 transition-colors">
-                <Twitter className="w-4 h-4" />
               </a>
             </div>
           </div>
@@ -81,7 +79,7 @@ export default function Footer() {
               <li className="flex items-start gap-3">
                 <Phone className="w-4 h-4 text-blue-400 mt-0.5 shrink-0" />
                 <div>
-                  <p className="text-sm text-gray-300">+91 88888 88888</p>
+                  <p className="text-sm text-gray-300">+91 63679 89006</p>
                   <p className="text-xs text-gray-500">Mon–Sun, 8 AM – 9 PM</p>
                 </div>
               </li>

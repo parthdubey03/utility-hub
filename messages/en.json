@@ -10,7 +10,7 @@
       "ourServices": "Our Services",
       "whyChooseUs": "Why Choose Us",
       "contactUs": "Contact Us",
-      "supportEmail": "support@utilityhub.in",
+      "supportEmail": "utilityservicehub@gmail.com",
       "rights": "© 2025 Utility Hub. All rights reserved.",
       "privacy": "Privacy Policy",
       "terms": "Terms of Service",
@@ -26,7 +26,7 @@
       "description": "Book verified technicians for AC, appliance repairs, plumbing, electrical and more - at transparent, upfront pricing. No surprises.",
       "searchPlaceholder": "Search services (AC, plumber...)",
       "search": "Search",
-      "popular": "Popular: AC Repair, Electrician, Plumbing, Home Cleaning",
+      "popular": "Popular: AC Repair, Electrician, Plumbing, Salon Services",
       "activeWorkers": "Technicians Active in Alwar"
     },
     "services": {
@@ -47,10 +47,9 @@
         "washing": "Washing Machine",
         "microwave": "Microwave",
         "tv": "LED TV",
-        "beauty": "Beauty",
+        "beauty": "Salon",
         "plumbing": "Plumbing",
-        "electrician": "Electrician",
-        "cleaning": "Cleaning"
+        "electrician": "Electrician"
       }
     },
     "whyUs": {
@@ -151,8 +150,8 @@
       "description": "On-site TV repair for all brands"
     },
     "beauty-salon-at-home": {
-      "title": "Beauty Salon At Home",
-      "description": "Premium salon services at your doorstep"
+      "title": "Salon at Home",
+      "description": "Premium waxing, mani-pedi & massage at home"
     },
     "plumbing-services": {
       "title": "Plumbing Services",
@@ -161,10 +160,6 @@
     "electrician-services": {
       "title": "Electrician Services",
       "description": "Certified electricians for all home needs"
-    },
-    "home-cleaning": {
-      "title": "Home Cleaning",
-      "description": "Deep cleaning & regular housekeeping services"
     }
   },
   "faq": {
@@ -216,5 +211,45 @@
     "description": "Book online in 2 minutes or call us directly. Same-day service available.",
     "bookOnline": "Book Online",
     "callNow": "Call Now"
+  },
+  "serviceDetail": {
+    "chooseService": "Choose Your Service",
+    "chooseServiceDesc": "Transparent, upfront pricing. Select your specific service below.",
+    "inspectionTitle": "Visiting & Inspection",
+    "inspectionDesc": "A fair diagnostic fee. You will receive a final task-based quotation on-site before any repair begins.",
+    "bookNow": "Book Now",
+    "mostPopular": "Most Popular",
+    "inspectionVisit": "Inspection Visit",
+    "startingFrom": "Starting From",
+    "visitingCharge": "Visiting Charge",
+    "inspectionDiagnosis": "Inspection & Diagnosis",
+    "finalQuotationNote": "Final quotation offered after diagnostic inspection",
+    "whyBookWithUs": "Why Book With Utility Hub?",
+    "whatsIncluded": "What's Included",
+    "commonIssues": "Common Issues We Fix",
+    "faq": "Frequently Asked Questions",
+    "customerReviews": "Customer Reviews",
+    "diagnosticVisitFee": "Diagnostic Visit Fee",
+    "noAdvancePayment": "No advance payment required",
+    "backToServices": "Back to Services",
+    "haveQuestions": "Have questions?",
+    "activeTime": "Mon–Sun, 8 AM – 9 PM",
+    "salonSubCategories": {
+      "all": "All Categories",
+      "waxing": "Waxing Services",
+      "hair-care": "Hair Care",
+      "facials": "Facials & Cleanup",
+      "manicure-pedicure": "Manicures & Pedicures",
+      "makeup": "Bridal & Makeup"
+    },
+    "salonCategoriesDesc": {
+      "waxing": "Smooth Rica and Honey waxing treatments",
+      "hair-care": "Nourishing spa, styling, and smoothening",
+      "facials": "Brightening facials and glowing cleanups",
+      "manicure-pedicure": "Rejuvenating hand and feet spa care",
+      "makeup": "Elegant makeover and bridal draping combos"
+    },
+    "salonBackToCategories": "Back to Categories",
+    "salonServicesCount": "services"
   }
 }

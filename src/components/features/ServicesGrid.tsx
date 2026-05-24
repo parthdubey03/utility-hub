@@ -5,9 +5,10 @@ import { ArrowRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { mockServices } from '@/mock/services.mock';
 import Image from 'next/image';
+import { formatCurrency } from '@/utils/format';
 
 const imageMap: Record<string, string> = {
-  'ac-repair-service': '/images/ac-repair.png',
+  'ac-repair-service': '/images/ac-jet.jpeg',
   'refrigerator-repair': '/images/fridge-repair.png',
   'washing-machine-repair': '/images/washing-machine.png',
   'microwave-repair': '/images/microwave-repair.png',
@@ -15,7 +16,6 @@ const imageMap: Record<string, string> = {
   'beauty-salon-at-home': '/images/salon-home.png',
   'plumbing-services': '/images/plumbing.png',
   'electrician-services': '/images/electrician.png',
-  'home-cleaning': '/images/home-cleaning.png',
 };
 
 
@@ -61,7 +61,9 @@ export default function ServicesGrid() {
                 </h3>
                 <div className="flex flex-col items-center">
                   <span className="text-[10px] text-slate-400 uppercase tracking-wider font-bold mb-0.5">{t('startingFrom')}</span>
-                  <p className="text-sm font-black text-blue-600 group-hover:text-blue-700 transition-colors">₹{service.startingPrice}</p>
+                  <p className="text-sm font-black text-blue-600 group-hover:text-blue-700 transition-colors">
+                    {formatCurrency(service.startingPrice)}
+                  </p>
                 </div>
               </Link>
             );

@@ -93,20 +93,20 @@ export default function HeroSection() {
             </div>
 
             {/* Actions: Search + Book Button */}
-            <div className="flex flex-col sm:flex-row gap-4 max-w-xl">
-              <div className="relative flex-1">
-                <div className="flex items-center bg-white rounded-xl shadow-2xl overflow-hidden group focus-within:ring-2 focus-within:ring-white/20 transition-all">
-                  <Search className="w-5 h-5 text-black ml-4 shrink-0" />
+            <div className="flex flex-col sm:flex-row gap-4 max-w-xl w-full">
+              <div className="relative flex-1 w-full">
+                <div className="flex items-center bg-white rounded-xl shadow-2xl overflow-hidden group focus-within:ring-2 focus-within:ring-white/20 transition-all w-full">
+                  <Search className="w-4 h-4 sm:w-5 sm:h-5 text-black ml-3 sm:ml-4 shrink-0" />
                   <input
                     type="text"
                     value={query}
                     onChange={e => handleSearch(e.target.value)}
                     placeholder={t('searchPlaceholder')}
-                    className="flex-1 px-3 py-4 text-black text-sm font-medium outline-none placeholder:text-black placeholder:font-normal"
+                    className="flex-1 min-w-0 px-2 sm:px-3 py-3 sm:py-4 text-black text-xs sm:text-sm font-medium outline-none placeholder:text-black placeholder:font-normal"
                   />
                   <button
                     onClick={() => query && router.push('/services')}
-                    className="bg-blue-600 text-white text-sm font-semibold px-4 py-4 hover:bg-blue-700 transition-colors"
+                    className="bg-blue-600 text-white text-xs sm:text-sm font-semibold px-3 sm:px-4 py-3 sm:py-4 hover:bg-blue-700 transition-colors shrink-0"
                   >
                     {t('search')}
                   </button>

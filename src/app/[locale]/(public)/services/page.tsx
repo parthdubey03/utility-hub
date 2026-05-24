@@ -7,6 +7,7 @@ import { Search, Star } from 'lucide-react';
 import { getServices } from '@/services/services.service';
 import { Service, ServiceCategory } from '@/types';
 import { useTranslations } from 'next-intl';
+import { formatCurrency } from '@/utils/format';
 
 export default function ServicesPage() {
   const t = useTranslations('home.services');
@@ -26,7 +27,6 @@ export default function ServicesPage() {
     'beauty-salon': t('categories.beauty'),
     plumbing: t('categories.plumbing'),
     electrician: t('categories.electrician'),
-    'home-cleaning': t('categories.cleaning'),
   };
 
   useEffect(() => {
@@ -66,19 +66,21 @@ export default function ServicesPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         {/* Category filter */}
         <div className="flex gap-2 flex-wrap mb-8">
-          {(Object.keys(categoryLabels) as Array<ServiceCategory | 'all'>).map(cat => (
-            <button
-              key={cat}
-              onClick={() => setActiveCategory(cat)}
-              className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
-                activeCategory === cat
-                  ? 'bg-blue-600 text-white shadow-md'
-                  : 'bg-white text-gray-600 border border-gray-200 hover:border-blue-300 hover:text-blue-600'
-              }`}
-            >
-              {categoryLabels[cat]}
-            </button>
-          ))}
+          {(Object.keys(categoryLabels) as Array<ServiceCategory | 'all'>)
+            .filter(cat => cat === 'all' || services.some(s => s.category === cat))
+            .map(cat => (
+              <button
+                key={cat}
+                onClick={() => setActiveCategory(cat)}
+                className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
+                  activeCategory === cat
+                    ? 'bg-blue-600 text-white shadow-md'
+                    : 'bg-white text-gray-600 border border-gray-200 hover:border-blue-300 hover:text-blue-600'
+                }`}
+              >
+                {categoryLabels[cat]}
+              </button>
+            ))}
         </div>
 
         {/* Results count */}
@@ -127,7 +129,7 @@ export default function ServicesPage() {
                   <div className="flex items-center justify-between border-t border-gray-100 pt-4">
                     <div>
                       <span className="text-xs text-gray-400">{t('startingFrom')}</span>
-                      <p className="text-blue-600 font-bold text-lg">₹{service.startingPrice}</p>
+                      <p className="text-blue-600 font-bold text-lg">{formatCurrency(service.startingPrice)}</p>
                     </div>
                     <span className="bg-blue-50 text-blue-600 text-xs font-semibold px-3 py-1.5 rounded-lg group-hover:bg-blue-600 group-hover:text-white transition-colors">
                       {t('bookNow')}

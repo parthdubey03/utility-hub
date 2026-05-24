@@ -30,7 +30,7 @@ export default function CtaBanner() {
                 {t('bookOnline')} <ArrowRight className="w-4 h-4" />
               </Link>
               <a
-                href="tel:+918888888888"
+                href="tel:+916367989006"
                 className="flex items-center gap-2 bg-blue-500/30 border border-blue-400/30 text-white font-semibold px-8 py-3.5 rounded-xl hover:bg-blue-500/50 transition-colors"
               >
                 <Phone className="w-4 h-4" /> {t('callNow')}

@@ -6,10 +6,20 @@ export type ServiceCategory =
   | 'led-tv-repair'
   | 'beauty-salon'
   | 'plumbing'
-  | 'electrician'
-  | 'home-cleaning';
+  | 'electrician';
 
 export type BookingStatus = 'pending' | 'confirmed' | 'in-progress' | 'completed' | 'cancelled' | 'rescheduled';
+
+export interface PricingPlan {
+  id: string;
+  name: string;
+  desc: string;
+  price: number;
+  note?: string;
+  popular?: boolean;
+  subCategory?: string; // Optional sub-category for grouping plans
+  duration?: string; // Optional duration of the service (e.g. "60 mins")
+}
 
 export interface Service {
   id: string;
@@ -26,6 +36,7 @@ export interface Service {
   serviceInclusions?: string[];
   commonIssues?: string[];
   faqItems?: Array<{ question: string; answer: string }>;
+  pricingPlans: PricingPlan[];
 }
 
 export interface BookingRequest {

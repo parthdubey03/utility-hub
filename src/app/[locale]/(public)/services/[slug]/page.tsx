@@ -10,14 +10,19 @@ import {
   Clock,
   Shield,
   BadgeIndianRupee,
+  Wrench,
+  Zap,
 } from "lucide-react";
 import { getServiceBySlug, getServices } from "@/services/services.service";
 import { mockTestimonials } from "@/mock/testimonials.mock";
 import { cn } from "@/lib/utils";
 import FaqAccordion from "@/components/features/FaqAccordion";
+import SalonPlansGrid from "@/components/features/SalonPlansGrid";
+import { formatCurrency } from "@/utils/format";
+import { getTranslations } from "next-intl/server";
 
 interface Props {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ locale: string; slug: string }>;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -43,43 +48,19 @@ export async function generateStaticParams() {
   }));
 }
 
-const pricingPlans = [
-  {
-    name: "Basic",
-    desc: "Inspection + minor fix",
-    price: null,
-    suffix: "Starting price",
-    cta: "Book Basic",
-  },
-  {
-    name: "Standard",
-    desc: "Full service + parts if needed",
-    price: null,
-    suffix: "+ parts extra",
-    cta: "Book Standard",
-    popular: true,
-  },
-  {
-    name: "Premium",
-    desc: "Priority service + warranty",
-    price: null,
-    suffix: "All inclusive",
-    cta: "Book Premium",
-  },
-];
-
 export default async function ServiceDetailPage({ params }: Props) {
-  const { slug } = await params;
+  const { locale, slug } = await params;
   const service = await getServiceBySlug(slug);
 
   if (!service) {
     notFound();
   }
 
-  const plans = pricingPlans.map((p, i) => ({
-    ...p,
-    price: service.startingPrice + i * 100,
-  }));
+  const detailT = await getTranslations({ locale, namespace: "serviceDetail" });
+  const servicesT = await getTranslations({ locale, namespace: "services" });
+
+  const plans = service.pricingPlans;
+  const isInspectionService = service.slug === "plumbing-services" || service.slug === "electrician-services";
 
   const reviews = mockTestimonials
     .filter((t) =>
@@ -87,97 +68,244 @@ export default async function ServiceDetailPage({ params }: Props) {
     )
     .slice(0, 3);
 
+  // Dynamic translated details
+  const serviceTitle = servicesT(`${service.slug}.title`);
+  const serviceDesc = servicesT(`${service.slug}.description`);
+
   return (
-    <div className="min-h-screen bg-gray-50 pb-20">
-      {/* Banner */}
+    <div className="min-h-screen bg-gray-50 pb-24">
+      {/* 1. Hero Section */}
       <div className="relative h-64 sm:h-80 lg:h-96 overflow-hidden">
         <Image
           src={service.image}
-          alt={service.title}
+          alt={serviceTitle}
           fill
           className="object-cover"
           priority
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-gray-900/80 via-gray-900/30 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-gray-900/90 via-gray-900/40 to-transparent" />
         <div className="absolute inset-0 flex flex-col justify-end p-6 sm:p-10 max-w-7xl mx-auto left-0 right-0">
           <Link
             href="/services"
-            className="flex items-center gap-1.5 text-white/80 text-sm mb-3 hover:text-white transition-colors w-fit"
+            className="flex items-center gap-1.5 text-white/80 text-sm mb-3 hover:text-white transition-colors w-fit font-medium"
           >
-            <ArrowLeft className="w-4 h-4" /> Back to Services
+            <ArrowLeft className="w-4 h-4" /> {detailT("backToServices")}
           </Link>
           <div className="flex items-start justify-between flex-wrap gap-4">
             <div>
-              <h1 className="text-3xl sm:text-4xl font-bold text-white">
-                {service.title}
+              <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+                {serviceTitle}
               </h1>
-              <div className="flex items-center gap-3 mt-2">
-                <div className="flex items-center gap-1 bg-white/20 rounded-full px-2.5 py-1">
+              <p className="text-white/80 text-sm sm:text-base mt-2 max-w-2xl leading-relaxed">
+                {serviceDesc}
+              </p>
+              <div className="flex items-center gap-3 mt-3">
+                <div className="flex items-center gap-1 bg-white/20 backdrop-blur-sm rounded-full px-3 py-1">
                   <Star className="w-3.5 h-3.5 text-yellow-400 fill-yellow-400" />
                   <span className="text-white text-sm font-semibold">
                     {service.rating}
                   </span>
                   <span className="text-white/70 text-xs">
-                    ({service.reviewCount.toLocaleString()} reviews)
+                    ({service.reviewCount.toLocaleString()} {detailT("customerReviews")})
                   </span>
                 </div>
               </div>
             </div>
-            <Link
-              href={`/book?service=${service.slug}`}
-              className="bg-blue-600 text-white font-bold px-6 py-3 rounded-xl hover:bg-blue-700 transition-colors shadow-lg"
-            >
-              Book Now - from ₹{service.startingPrice}
-            </Link>
           </div>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-12">
+        {/* 2. Service Options Grid (CORE REQUIREMENT - IMMEDIATELY BELOW HERO) */}
+        <section className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-gray-100/60">
+          <div className="mb-8 border-b border-gray-100 pb-5 text-center sm:text-left">
+            <h2 className="text-2xl font-black text-slate-900 tracking-tight">
+              {isInspectionService ? detailT("inspectionTitle") : detailT("chooseService")}
+            </h2>
+            <p className="text-gray-500 text-sm mt-1.5 leading-relaxed max-w-3xl">
+              {isInspectionService ? detailT("inspectionDesc") : detailT("chooseServiceDesc")}
+            </p>
+          </div>
+
+          {isInspectionService ? (
+            /* Trust-focused Inspection Service Card layout for Plumbing and Electrician */
+            <div className="max-w-3xl mx-auto bg-gradient-to-br from-slate-50 to-white rounded-2xl border-2 border-blue-500 p-6 sm:p-8 hover:shadow-md transition-shadow">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-gray-100 pb-5">
+                <div className="flex items-center gap-3.5">
+                  <div className="p-3 bg-blue-50 rounded-xl text-blue-600">
+                    {service.slug === "plumbing-services" ? (
+                      <Wrench className="w-6 h-6" />
+                    ) : (
+                      <Zap className="w-6 h-6" />
+                    )}
+                  </div>
+                  <div>
+                    <h3 className="font-extrabold text-slate-900 text-lg sm:text-xl">
+                      {detailT("inspectionVisit")}
+                    </h3>
+                    <p className="text-gray-400 text-xs mt-0.5 font-medium">
+                      {detailT("noAdvancePayment")}
+                    </p>
+                  </div>
+                </div>
+                <div className="sm:text-right shrink-0">
+                  <p className="text-xs text-gray-400 font-semibold uppercase tracking-wider">
+                    {detailT("visitingCharge")}
+                  </p>
+                  <p className="font-black text-blue-600 text-2xl mt-0.5">
+                    {formatCurrency(service.startingPrice)}
+                  </p>
+                </div>
+              </div>
+
+              {/* Diagnosis Details List */}
+              <div className="py-6 space-y-4">
+                {[
+                  {
+                    title: detailT("visitingCharge"),
+                    desc: `${formatCurrency(service.startingPrice)} - Standard dynamic visit charge covering travel, diagnostics, and diagnostic reporting by a certified specialist.`,
+                  },
+                  {
+                    title: detailT("inspectionDiagnosis"),
+                    desc: "Comprehensive problem tracing, leak mapping, or circuit testing. Technicians diagnose the exact root causes professionally.",
+                  },
+                  {
+                    title: detailT("finalQuotationNote"),
+                    desc: "Upfront, fair task-based pricing offered on-site prior to starting any work. Zero pressure, complete transparency.",
+                  },
+                ].map((point, index) => (
+                  <div key={index} className="flex gap-3">
+                    <CheckCircle className="w-5 h-5 text-green-500 shrink-0 mt-0.5" />
+                    <div>
+                      <p className="font-bold text-gray-800 text-sm">{point.title}</p>
+                      <p className="text-gray-500 text-xs mt-0.5 leading-relaxed">{point.desc}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="pt-2 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <p className="text-gray-400 text-xs text-center sm:text-left leading-normal">
+                  * Note: The visiting fee is fully adjusted / waived if you proceed with the suggested repair work quotation!
+                </p>
+                <Link
+                  href={`/book?service=${service.slug}&plan=${plans[0]?.id || ""}`}
+                  className="w-full sm:w-auto bg-blue-600 text-center text-white font-extrabold px-8 py-3.5 rounded-xl hover:bg-blue-700 hover:shadow-lg transition-all active:scale-95 text-sm shrink-0 shadow-md shadow-blue-600/10"
+                >
+                  {detailT("bookNow")}
+                </Link>
+              </div>
+            </div>
+          ) : (
+            <SalonPlansGrid
+              plans={plans}
+              serviceSlug={service.slug}
+              detailT={{
+                mostPopular: detailT("mostPopular"),
+                bookNow: detailT("bookNow"),
+                salonBackToCategories: detailT("salonBackToCategories"),
+                salonServicesCount: detailT("salonServicesCount"),
+              }}
+              subCategoryLabels={{
+                all: detailT("salonSubCategories.all"),
+                waxing: detailT("salonSubCategories.waxing"),
+                "hair-care": detailT("salonSubCategories.hair-care"),
+                facials: detailT("salonSubCategories.facials"),
+                "manicure-pedicure": detailT("salonSubCategories.manicure-pedicure"),
+                makeup: detailT("salonSubCategories.makeup"),
+              }}
+              subCategoryDescs={{
+                waxing: detailT("salonCategoriesDesc.waxing"),
+                "hair-care": detailT("salonCategoriesDesc.hair-care"),
+                facials: detailT("salonCategoriesDesc.facials"),
+                "manicure-pedicure": detailT("salonCategoriesDesc.manicure-pedicure"),
+                makeup: detailT("salonCategoriesDesc.makeup"),
+              }}
+            />
+          )}
+        </section>
+
+        {/* Two-Column Details Area */}
         <div className="grid lg:grid-cols-3 gap-10">
-          {/* Main Content */}
-          <div className="lg:col-span-2 space-y-8">
-            {/* About */}
-            <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
-              <h2 className="text-xl font-bold text-gray-900 mb-3">
-                About This Service
+          <div className="lg:col-span-2 space-y-12">
+            {/* 3. Why Choose Us */}
+            <div className="bg-gradient-to-r from-blue-50 to-sky-50 rounded-3xl p-6 sm:p-8 border border-blue-100">
+              <h2 className="text-xl font-bold text-gray-900 mb-5">
+                {detailT("whyBookWithUs")}
               </h2>
-              <p className="text-gray-600 leading-relaxed">
-                {service.longDescription}
-              </p>
+              <div className="grid sm:grid-cols-2 gap-5">
+                {[
+                  {
+                    icon: Shield,
+                    label: "Verified Technicians",
+                    color: "text-blue-600",
+                    desc: "Every professional is background checked and skill verified.",
+                  },
+                  {
+                    icon: BadgeIndianRupee,
+                    label: "Transparent Pricing",
+                    color: "text-green-600",
+                    desc: "Standard pricing arrays with clear quotes and no hidden charges.",
+                  },
+                  {
+                    icon: Clock,
+                    label: "Same-Day Service",
+                    color: "text-orange-600",
+                    desc: "Book a slot and have a specialist arrive at your door same-day.",
+                  },
+                  {
+                    icon: Phone,
+                    label: "7-Day Support",
+                    color: "text-sky-600",
+                    desc: "Help is always just a quick call away, seven days a week.",
+                  },
+                ].map((item) => (
+                  <div key={item.label} className="flex gap-3">
+                    <item.icon className={cn("w-6 h-6 shrink-0 mt-0.5", item.color)} />
+                    <div>
+                      <span className="text-gray-800 text-sm font-bold block">
+                        {item.label}
+                      </span>
+                      <span className="text-gray-400 text-xs block mt-0.5">
+                        {item.desc}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
 
-            {/* Inclusions */}
+            {/* 4. What's Included */}
             {service.serviceInclusions && service.serviceInclusions.length > 0 && (
-              <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+              <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-gray-100">
                 <h2 className="text-xl font-bold text-gray-900 mb-4">
-                  What's Included
+                  {detailT("whatsIncluded")}
                 </h2>
                 <div className="grid sm:grid-cols-2 gap-3">
                   {service.serviceInclusions.map((inc) => (
                     <div
                       key={inc}
-                      className="flex items-center gap-3 p-3 bg-green-50 rounded-xl"
+                      className="flex items-center gap-3 p-3.5 bg-green-50/50 rounded-xl"
                     >
                       <CheckCircle className="w-5 h-5 text-green-500 shrink-0" />
-                      <span className="text-gray-700 text-sm">{inc}</span>
+                      <span className="text-gray-700 text-sm font-semibold">{inc}</span>
                     </div>
                   ))}
                 </div>
               </div>
             )}
 
-            {/* Common Issues */}
+            {/* 5. Common Issues We Fix */}
             {service.commonIssues && service.commonIssues.length > 0 && (
-              <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+              <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-gray-100">
                 <h2 className="text-xl font-bold text-gray-900 mb-4">
-                  Common Issues We Fix
+                  {detailT("commonIssues")}
                 </h2>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-2.5">
                   {service.commonIssues.map((issue) => (
                     <span
                       key={issue}
-                      className="bg-blue-50 text-blue-700 text-sm px-3 py-1.5 rounded-full font-medium"
+                      className="bg-blue-50 text-blue-700 text-xs sm:text-sm px-4 py-2 rounded-full font-medium"
                     >
                       {issue}
                     </span>
@@ -186,65 +314,29 @@ export default async function ServiceDetailPage({ params }: Props) {
               </div>
             )}
 
-            {/* Why Choose Us mini */}
-            <div className="bg-gradient-to-r from-blue-50 to-sky-50 rounded-2xl p-6 border border-blue-100">
-              <h2 className="text-xl font-bold text-gray-900 mb-4">
-                Why Book With Utility Hub?
-              </h2>
-              <div className="grid sm:grid-cols-2 gap-4">
-                {[
-                  {
-                    icon: Shield,
-                    label: "Verified Technicians",
-                    color: "text-blue-600",
-                  },
-                  {
-                    icon: BadgeIndianRupee,
-                    label: "Transparent Pricing",
-                    color: "text-green-600",
-                  },
-                  {
-                    icon: Clock,
-                    label: "Same-Day Service",
-                    color: "text-orange-600",
-                  },
-                  {
-                    icon: Phone,
-                    label: "7-Day Support",
-                    color: "text-sky-600",
-                  },
-                ].map((item) => (
-                  <div key={item.label} className="flex items-center gap-3">
-                    <item.icon className={cn("w-5 h-5", item.color)} />
-                    <span className="text-gray-700 text-sm font-medium">
-                      {item.label}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* FAQ */}
+            {/* 6. FAQ Accordion */}
             {service.faqItems && service.faqItems.length > 0 && (
-              <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
-                <h2 className="text-xl font-bold text-gray-900 mb-4">FAQ</h2>
+              <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-gray-100">
+                <h2 className="text-xl font-bold text-gray-900 mb-4">
+                  {detailT("faq")}
+                </h2>
                 <FaqAccordion items={service.faqItems} />
               </div>
             )}
 
-            {/* Reviews */}
+            {/* 7. Reviews */}
             {reviews.length > 0 && (
-              <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
-                <h2 className="text-xl font-bold text-gray-900 mb-4">
-                  Customer Reviews
+              <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-gray-100">
+                <h2 className="text-xl font-bold text-gray-900 mb-5">
+                  {detailT("customerReviews")}
                 </h2>
-                <div className="space-y-4">
+                <div className="space-y-5">
                   {reviews.map((r) => (
                     <div
                       key={r.id}
-                      className="border-b border-gray-100 pb-4 last:border-0 last:pb-0"
+                      className="border-b border-gray-100 pb-5 last:border-0 last:pb-0"
                     >
-                      <div className="flex items-center gap-3 mb-2">
+                      <div className="flex items-center gap-3.5 mb-2.5">
                         {r.image ? (
                           <div className="relative w-9 h-9 rounded-full overflow-hidden">
                             <Image
@@ -260,7 +352,7 @@ export default async function ServiceDetailPage({ params }: Props) {
                           </div>
                         )}
                         <div>
-                          <p className="font-semibold text-gray-800 text-sm">
+                          <p className="font-bold text-gray-800 text-sm">
                             {r.customerName}
                           </p>
                           <div className="flex gap-0.5 mt-0.5">
@@ -278,7 +370,7 @@ export default async function ServiceDetailPage({ params }: Props) {
                           </div>
                         </div>
                       </div>
-                      <p className="text-gray-600 text-sm">"{r.comment}"</p>
+                      <p className="text-gray-600 text-sm leading-relaxed">"{r.comment}"</p>
                     </div>
                   ))}
                 </div>
@@ -286,82 +378,54 @@ export default async function ServiceDetailPage({ params }: Props) {
             )}
           </div>
 
-          {/* Sidebar - Pricing */}
-          <div className="space-y-4">
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden sticky top-20">
-              <div className="p-5 border-b border-gray-100">
-                <h3 className="font-bold text-gray-900 text-lg">Choose a Plan</h3>
-                <p className="text-gray-400 text-sm mt-1">
-                  Pick what suits your need
-                </p>
-              </div>
-              <div className="p-4 space-y-3">
-                {plans.map((plan) => (
-                  <Link
-                    key={plan.name}
-                    href={`/book?service=${service.slug}`}
-                    className={cn(
-                      "relative block p-4 rounded-xl border-2 cursor-pointer transition-all",
-                      plan.popular
-                        ? "border-blue-600 bg-blue-50"
-                        : "border-gray-100 hover:border-blue-200"
-                    )}
-                  >
-                    {plan.popular && (
-                      <span className="absolute -top-2.5 left-4 bg-blue-600 text-white text-xs font-bold px-2.5 py-0.5 rounded-full">
-                        Most Popular
-                      </span>
-                    )}
-                    <div className="flex items-start justify-between">
-                      <div>
-                        <p className="font-bold text-gray-900">{plan.name}</p>
-                        <p className="text-gray-500 text-xs mt-0.5">{plan.desc}</p>
-                      </div>
-                      <div className="text-right">
-                        <p className="font-bold text-blue-600 text-lg">
-                          ₹{plan.price}
-                        </p>
-                        <p className="text-gray-400 text-xs">{plan.suffix}</p>
-                      </div>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-              <div className="p-4 pt-0">
-                <Link
-                  href={`/book?service=${service.slug}`}
-                  className="block w-full bg-blue-600 text-center text-white font-bold py-3.5 rounded-xl hover:bg-blue-700 transition-colors"
-                >
-                  Book This Service
-                </Link>
-                <p className="text-center text-xs text-gray-400 mt-2">
-                  No advance payment required
-                </p>
-              </div>
-            </div>
-
-            {/* Quick contact */}
-            <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
-              <p className="font-semibold text-gray-800 mb-3 text-sm">
-                Have questions?
+          {/* Quick Contact & Info Card Sidebar */}
+          <div className="space-y-5">
+            <div className="bg-white rounded-3xl p-6 shadow-sm border border-gray-100">
+              <p className="font-bold text-slate-800 mb-3 text-sm">
+                {detailT("haveQuestions")}
               </p>
               <a
-                href="tel:+918888888888"
-                className="flex items-center gap-3 p-3 bg-blue-50 rounded-xl hover:bg-blue-100 transition-colors"
+                href="tel:+916367989006"
+                className="flex items-center gap-3.5 p-3.5 bg-blue-50 rounded-2xl hover:bg-blue-100/80 transition-colors"
               >
-                <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
+                <div className="w-9 h-9 bg-blue-600 rounded-xl flex items-center justify-center shrink-0">
                   <Phone className="w-4 h-4 text-white" />
                 </div>
                 <div>
                   <p className="text-blue-600 font-bold text-sm">
-                    +91 88888 88888
+                    +91 63679 89006
                   </p>
-                  <p className="text-gray-400 text-xs">Mon–Sun, 8 AM – 9 PM</p>
+                  <p className="text-gray-400 text-xs mt-0.5">{detailT("activeTime")}</p>
                 </div>
               </a>
             </div>
+
+            <div className="bg-blue-600 rounded-3xl p-6 text-white shadow-lg shadow-blue-600/10">
+              <h4 className="font-extrabold text-base mb-2">Verified Protection</h4>
+              <p className="text-blue-100 text-xs leading-relaxed">
+                All Utility Hub visits come with a ₹10,000 damage coverage warranty, fully certified technicians, and 100% upfront pricing clarity.
+              </p>
+            </div>
           </div>
         </div>
+      </div>
+
+      {/* 8. Mobile Sticky Booking Bar (Visible only on mobile/tablet viewports) */}
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 px-5 py-4 z-50 shadow-[0_-8px_30px_rgb(0,0,0,0.08)] flex items-center justify-between pb-safe-bottom">
+        <div>
+          <p className="text-gray-400 text-[10px] font-semibold uppercase tracking-wider">
+            {detailT("startingFrom")}
+          </p>
+          <p className="font-black text-blue-600 text-xl mt-0.5">
+            {formatCurrency(service.startingPrice)}
+          </p>
+        </div>
+        <Link
+          href={`/book?service=${service.slug}`}
+          className="bg-blue-600 text-white font-extrabold text-sm px-6 py-3 rounded-xl hover:bg-blue-700 transition-colors shadow-md active:scale-95"
+        >
+          {detailT("bookNow")}
+        </Link>
       </div>
     </div>
   );

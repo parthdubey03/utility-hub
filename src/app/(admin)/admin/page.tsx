@@ -52,6 +52,7 @@ const statusColors: Record<BookingRequest["status"], string> = {
   "in-progress": "bg-orange-100 text-orange-700",
   completed: "bg-green-100 text-green-700",
   cancelled: "bg-red-100 text-red-700",
+  rescheduled: "bg-purple-100 text-purple-700",
 };
 
 export default function AdminDashboardPage() {

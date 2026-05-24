@@ -85,11 +85,11 @@ export default function Navbar() {
             </button>
 
             <a
-              href="tel:+918888888888"
+              href="tel:+916367989006"
               className="flex items-center gap-2 text-sm text-gray-600 hover:text-blue-600 transition-colors"
             >
               <Phone className="w-4 h-4" />
-              <span>+91 88888 88888</span>
+              <span>+91 63679 89006</span>
             </a>
             <Link
               href="/book"
@@ -139,11 +139,11 @@ export default function Navbar() {
             ))}
             <div className="pt-2 border-t border-gray-100">
               <a
-                href="tel:+918888888888"
+                href="tel:+916367989006"
                 className="flex items-center gap-2 px-3 py-2.5 text-sm text-gray-600"
               >
                 <Phone className="w-4 h-4" />
-                +91 88888 88888
+                +91 63679 89006
               </a>
             </div>
             <Link

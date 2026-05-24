@@ -8,7 +8,7 @@ export const bookingSchema = z.object({
   serviceCategory: z.enum([
     'ac-repair', 'refrigerator-repair', 'washing-machine-repair',
     'microwave-repair', 'led-tv-repair', 'beauty-salon',
-    'plumbing', 'electrician', 'home-cleaning',
+    'plumbing', 'electrician',
   ] as const),
   preferredDate: z.string().min(1, 'Preferred date is required'),
   preferredTime: z.string().min(1, 'Preferred time is required'),

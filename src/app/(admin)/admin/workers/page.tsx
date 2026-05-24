@@ -29,7 +29,6 @@ const categoryLabels: Record<string, string> = {
   "beauty-salon": "Beauty",
   plumbing: "Plumbing",
   electrician: "Electrician",
-  "home-cleaning": "Cleaning",
 };
 
 function WorkerCard({ worker }: { worker: Worker }) {
@@ -142,7 +141,7 @@ export default function AdminWorkersPage() {
   const categoriesList: ServiceCategory[] = [
     "ac-repair", "refrigerator-repair", "washing-machine-repair", 
     "microwave-repair", "led-tv-repair", "beauty-salon", 
-    "plumbing", "electrician", "home-cleaning"
+    "plumbing", "electrician"
   ];
 
   const handleAddWorker = async (e: React.FormEvent) => {
