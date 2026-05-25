@@ -95,6 +95,17 @@ export default function SalonPlansGrid({
     });
   }, [plans, isBeautySalon, subCategoryLabels, subCategoryDescs]);
 
+  // Related services list inside a selected category
+  const activeCategoryPlans = useMemo(() => {
+    if (!isBeautySalon) return plans;
+    return plans.filter((p) => p.subCategory === selectedCategory);
+  }, [plans, selectedCategory, isBeautySalon]);
+
+  const activeCategoryTitle = useMemo(() => {
+    if (!selectedCategory) return "";
+    return subCategoryLabels[selectedCategory] || selectedCategory;
+  }, [selectedCategory, subCategoryLabels]);
+
   // Handle back to category overview
   const handleBack = () => {
     setSelectedCategory(null);
@@ -153,16 +164,7 @@ export default function SalonPlansGrid({
     );
   }
 
-  // Related services list inside a selected category
-  const activeCategoryPlans = useMemo(() => {
-    if (!isBeautySalon) return plans;
-    return plans.filter((p) => p.subCategory === selectedCategory);
-  }, [plans, selectedCategory, isBeautySalon]);
 
-  const activeCategoryTitle = useMemo(() => {
-    if (!selectedCategory) return "";
-    return subCategoryLabels[selectedCategory] || selectedCategory;
-  }, [selectedCategory, subCategoryLabels]);
 
   return (
     <div className="space-y-6">
