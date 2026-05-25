@@ -1,9 +1,11 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Search, Filter, Loader2, ChevronDown, Calendar, Clock, User, MapPin, Phone, Info, X, ExternalLink, UserPlus, CheckCircle2 } from "lucide-react";
+import { Search, Filter, Loader2, ChevronDown, Calendar, Clock, User, MapPin, Phone, Info, X, ExternalLink, UserPlus, CheckCircle2, Receipt, Plus, Trash2, Printer, Edit3 } from "lucide-react";
 import { BookingRequest, Worker } from "@/types";
-import { getAdminBookings, updateBookingStatus, rescheduleBooking, getAvailableWorkers, assignWorker } from "@/services/admin.service";
+import { getAdminBookings, updateBookingStatus, rescheduleBooking, getAvailableWorkers, assignWorker, updateBookingInvoice } from "@/services/admin.service";
+import { parseBookingDescription, serializeBookingDescription, printInvoice, BookingInvoice, InvoiceItem } from "@/utils/invoice";
+import { mockServices } from "@/mock/services.mock";
 
 const statusColors: Record<BookingRequest["status"], string> = {
   pending: "bg-yellow-100 text-yellow-700",
@@ -42,6 +44,38 @@ export default function AdminBookingsPage() {
   const [loadingWorkers, setLoadingWorkers] = useState(false);
   const [isAssigning, setIsAssigning] = useState(false);
   const [workersMap, setWorkersMap] = useState<Record<string, string>>({});
+
+  const [isEditingInvoice, setIsEditingInvoice] = useState(false);
+  const [invoiceItems, setInvoiceItems] = useState<InvoiceItem[]>([]);
+  const [newItemDesc, setNewItemDesc] = useState("");
+  const [newItemPrice, setNewItemPrice] = useState("");
+  const [isSavingInvoice, setIsSavingInvoice] = useState(false);
+
+  const invoiceSubtotal = invoiceItems.reduce((acc, item) => acc + item.price, 0);
+  const invoiceTax = Math.round(invoiceSubtotal * 0.18);
+  const invoiceGrandTotal = invoiceSubtotal + invoiceTax;
+
+  // Initialize invoice items when selectedBooking changes
+  useEffect(() => {
+    if (selectedBooking) {
+      const { invoice } = parseBookingDescription(selectedBooking.problemDescription);
+      if (invoice) {
+        setInvoiceItems(invoice.items);
+        setIsEditingInvoice(false);
+      } else {
+        // Find default starting price for service category
+        const service = mockServices.find(s => s.category === selectedBooking.serviceCategory);
+        const defaultName = `${service?.title || selectedBooking.serviceCategory.replace(/-/g, ' ')} (Base Charge)`;
+        const defaultPrice = service?.startingPrice || 299;
+        
+        setInvoiceItems([{ description: defaultName, price: defaultPrice }]);
+        setIsEditingInvoice(true); // Default to form if not generated yet
+      }
+    } else {
+      setInvoiceItems([]);
+      setIsEditingInvoice(false);
+    }
+  }, [selectedBooking]);
 
   useEffect(() => {
     getAdminBookings().then((res) => {
@@ -266,8 +300,8 @@ export default function AdminBookingsPage() {
                       </span>
                     </td>
                     <td className="px-4 py-4">
-                      <p className="text-gray-600 text-xs line-clamp-2 max-w-[200px]" title={b.problemDescription}>
-                        {b.problemDescription || "No description provided"}
+                      <p className="text-gray-600 text-xs line-clamp-2 max-w-[200px]" title={parseBookingDescription(b.problemDescription).originalDescription}>
+                        {parseBookingDescription(b.problemDescription).originalDescription || "No description provided"}
                       </p>
                     </td>
                     <td className="px-4 py-4 text-gray-600">{b.city}</td>
@@ -445,10 +479,31 @@ export default function AdminBookingsPage() {
                 <div className="space-y-6">
                   <section>
                     <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest block mb-2">Current Status</label>
-                    <div className="flex items-center gap-3">
-                      <span className={`px-3 py-1 rounded-full text-xs font-bold capitalize ${statusColors[selectedBooking.status]}`}>
-                        {selectedBooking.status.replace("-", " ")}
-                      </span>
+                    <div className="relative inline-block w-40">
+                      <select
+                        value={selectedBooking.status}
+                        onChange={async (e) => {
+                          const newStatus = e.target.value as BookingRequest["status"];
+                          await handleStatusChange(selectedBooking.id, newStatus);
+                          setSelectedBooking((prev) => (prev ? { ...prev, status: newStatus } : null));
+                        }}
+                        disabled={updatingId === selectedBooking.id}
+                        className="w-full text-xs bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 outline-none capitalize cursor-pointer hover:border-blue-300 disabled:opacity-50 appearance-none font-semibold text-gray-700"
+                      >
+                        {[
+                          "pending",
+                          "confirmed",
+                          "in-progress",
+                          "completed",
+                          "cancelled",
+                          "rescheduled",
+                        ].map((s) => (
+                          <option key={s} value={s}>
+                            {s.replace("-", " ")}
+                          </option>
+                        ))}
+                      </select>
+                      <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
                     </div>
                   </section>
 
@@ -564,9 +619,224 @@ export default function AdminBookingsPage() {
               <div className="mt-10 pt-8 border-t border-gray-100">
                 <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest block mb-3">Problem Description</label>
                 <div className="bg-gray-50 rounded-2xl p-5 border border-gray-100 italic text-gray-700 text-sm leading-relaxed">
-                  "{selectedBooking.problemDescription || "No additional description provided."}"
+                  "{parseBookingDescription(selectedBooking.problemDescription).originalDescription || "No additional description provided."}"
                 </div>
               </div>
+
+              {/* Invoice Section */}
+              {selectedBooking.status === "completed" && (
+                <div className="mt-10 pt-8 border-t border-gray-100 animate-in fade-in slide-in-from-bottom-3 duration-200">
+                  <div className="flex items-center justify-between mb-4">
+                    <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
+                      <Receipt className="w-3.5 h-3.5 text-blue-500" />
+                      Billing & Invoice
+                    </label>
+                    {!isEditingInvoice && (
+                      <span className="text-[10px] bg-green-100 text-green-700 px-2 py-0.5 rounded-full font-bold uppercase tracking-wider">
+                        Generated
+                      </span>
+                    )}
+                  </div>
+
+                  {isEditingInvoice ? (
+                    <div className="bg-gray-50 border border-gray-100 rounded-2xl p-5 shadow-sm">
+                      <p className="text-xs text-gray-400 mb-4">
+                        Add service charges and parts costs below. The base service fee has been prefilled automatically.
+                      </p>
+                      
+                      {/* Items List */}
+                      <div className="space-y-2 mb-4">
+                        {invoiceItems.map((item, idx) => (
+                          <div key={idx} className="flex items-center justify-between bg-white border border-gray-100 px-4 py-2.5 rounded-xl text-sm">
+                            <span className="font-medium text-gray-700">{item.description}</span>
+                            <div className="flex items-center gap-3">
+                              <span className="font-semibold text-gray-900">₹{item.price.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</span>
+                              {idx > 0 && (
+                                <button
+                                  type="button"
+                                  onClick={() => setInvoiceItems(prev => prev.filter((_, i) => i !== idx))}
+                                  className="text-red-400 hover:text-red-600 transition-colors p-1"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+
+                      {/* Add New Item Inputs */}
+                      <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 mb-6 bg-blue-50/20 p-3.5 rounded-xl border border-blue-50/50">
+                        <div className="sm:col-span-8">
+                          <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Item Description</label>
+                          <input
+                            type="text"
+                            placeholder="e.g. Copper Pipe Replacement, Gas Top-up"
+                            value={newItemDesc}
+                            onChange={(e) => setNewItemDesc(e.target.value)}
+                            className="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs bg-white outline-none focus:border-blue-400 text-gray-700"
+                          />
+                        </div>
+                        <div className="sm:col-span-3">
+                          <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Price (₹)</label>
+                          <div className="relative">
+                            <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 text-xs font-semibold">₹</span>
+                            <input
+                              type="number"
+                              placeholder="Price"
+                              value={newItemPrice}
+                              onChange={(e) => setNewItemPrice(e.target.value)}
+                              className="w-full pl-6 pr-3 py-2 border border-gray-200 rounded-lg text-xs bg-white outline-none focus:border-blue-400 font-semibold text-gray-700"
+                            />
+                          </div>
+                        </div>
+                        <div className="sm:col-span-1 flex items-end">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (!newItemDesc.trim() || !newItemPrice || Number(newItemPrice) < 0) return;
+                              setInvoiceItems(prev => [...prev, { description: newItemDesc.trim(), price: Number(newItemPrice) }]);
+                              setNewItemDesc("");
+                              setNewItemPrice("");
+                            }}
+                            className="w-full h-8 flex items-center justify-center bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors p-2 shadow-sm"
+                          >
+                            <Plus className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Calculations Summary */}
+                      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-white border border-gray-100 p-4 rounded-xl mb-6 shadow-sm">
+                        <div className="text-xs text-gray-400 space-y-1">
+                          <div>Subtotal: <span className="font-semibold text-gray-600">₹{invoiceSubtotal.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</span></div>
+                          <div>GST (18%): <span className="font-semibold text-gray-600">₹{invoiceTax.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</span></div>
+                        </div>
+                        <div className="mt-3 sm:mt-0 text-right">
+                          <span className="text-[10px] text-gray-400 font-bold uppercase tracking-wider block">Grand Total</span>
+                          <span className="text-lg font-bold text-blue-600">₹{invoiceGrandTotal.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</span>
+                        </div>
+                      </div>
+
+                      {/* Save/Cancel Actions */}
+                      <div className="flex gap-3">
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            setIsSavingInvoice(true);
+                            const invoicePayload: BookingInvoice = {
+                              items: invoiceItems,
+                              total: invoiceSubtotal,
+                              tax: invoiceTax,
+                              discount: 0,
+                              grandTotal: invoiceGrandTotal,
+                              generatedAt: new Date().toISOString()
+                            };
+                            const { originalDescription } = parseBookingDescription(selectedBooking.problemDescription);
+                            const updatedDesc = serializeBookingDescription(originalDescription, invoicePayload);
+                            
+                            const res = await updateBookingInvoice(selectedBooking.id, updatedDesc);
+                            if (res.success && res.data) {
+                              setBookings(prev => prev.map(b => b.id === selectedBooking.id ? res.data! : b));
+                              setSelectedBooking(res.data);
+                              setIsEditingInvoice(false);
+                            } else {
+                              alert("Failed to save invoice: " + (res.error || "Unknown error"));
+                            }
+                            setIsSavingInvoice(false);
+                          }}
+                          disabled={isSavingInvoice || invoiceItems.length === 0}
+                          className="flex-1 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl transition-colors disabled:opacity-50 flex items-center justify-center gap-2 text-xs shadow-md shadow-blue-100"
+                        >
+                          {isSavingInvoice && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                          Save & Generate Invoice
+                        </button>
+                        {parseBookingDescription(selectedBooking.problemDescription).invoice && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const { invoice } = parseBookingDescription(selectedBooking.problemDescription);
+                              if (invoice) {
+                                setInvoiceItems(invoice.items);
+                                setIsEditingInvoice(false);
+                              }
+                            }}
+                            className="px-4 py-2.5 border border-gray-200 text-gray-500 font-bold rounded-xl hover:bg-gray-50 transition-colors text-xs"
+                          >
+                            Cancel
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="bg-gray-50 border border-gray-100 rounded-2xl p-5 shadow-sm">
+                      {/* Receipt Card */}
+                      <div className="border border-dashed border-gray-200 rounded-xl p-4 bg-white shadow-sm mb-5">
+                        <div className="flex justify-between items-start border-b border-dashed border-gray-200 pb-3 mb-3">
+                          <div>
+                            <h4 className="font-bold text-gray-800 text-sm">Utility Hub</h4>
+                            <p className="text-[10px] text-gray-400">Trusted Home Services</p>
+                          </div>
+                          <div className="text-right">
+                            <span className="text-[10px] font-mono font-bold text-gray-500">INV-{selectedBooking.id.substring(0,8).toUpperCase()}</span>
+                            <p className="text-[9px] text-gray-400">{new Date(parseBookingDescription(selectedBooking.problemDescription).invoice?.generatedAt || '').toLocaleDateString("en-IN")}</p>
+                          </div>
+                        </div>
+                        
+                        <div className="space-y-2 mb-3">
+                          {invoiceItems.map((item, idx) => (
+                            <div key={idx} className="flex justify-between text-xs">
+                              <span className="text-gray-500">{item.description}</span>
+                              <span className="font-medium text-gray-800">₹{item.price.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</span>
+                            </div>
+                          ))}
+                        </div>
+                        
+                        <div className="border-t border-dashed border-gray-200 pt-3 space-y-1 text-[11px] text-gray-500">
+                          <div className="flex justify-between">
+                            <span>Subtotal</span>
+                            <span>₹{invoiceSubtotal.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span>GST (18%)</span>
+                            <span>₹{invoiceTax.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</span>
+                          </div>
+                          <div className="flex justify-between text-sm font-bold text-blue-600 pt-2 border-t border-gray-100 mt-1">
+                            <span>Grand Total</span>
+                            <span>₹{invoiceGrandTotal.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Preview Actions */}
+                      <div className="flex gap-3">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const workerName = selectedBooking.assignedWorkerId ? workersMap[selectedBooking.assignedWorkerId] : undefined;
+                            const { invoice } = parseBookingDescription(selectedBooking.problemDescription);
+                            if (invoice) {
+                              printInvoice(selectedBooking, invoice, workerName);
+                            }
+                          }}
+                          className="flex-1 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl transition-colors flex items-center justify-center gap-2 text-xs shadow-md shadow-blue-100"
+                        >
+                          <Printer className="w-4 h-4" />
+                          Download Invoice
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setIsEditingInvoice(true)}
+                          className="px-4 py-2.5 border border-blue-200 text-blue-600 hover:bg-blue-50 font-bold rounded-xl transition-colors flex items-center justify-center gap-2 text-xs"
+                        >
+                          <Edit3 className="w-3.5 h-3.5" />
+                          Edit Bill
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
 
               {/* Created At Info */}
               <div className="mt-8 text-center">

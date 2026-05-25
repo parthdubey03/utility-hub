@@ -55,6 +55,30 @@ export const updateBookingStatus = async (
   };
 };
 
+export const updateBookingInvoice = async (
+  id: string,
+  problemDescription: string
+): Promise<ApiResponse<BookingRequest>> => {
+  const { data, error } = await supabase
+    .from("bookings")
+    .update({ 
+      problem_description: problemDescription,
+      updated_at: new Date().toISOString() 
+    })
+    .eq("id", id)
+    .select()
+    .single();
+
+  if (error) {
+    return { success: false, error: error.message };
+  }
+
+  return {
+    success: true,
+    data: mapDbBookingToBookingRequest(data),
+  };
+};
+
 export const getWorkers = async (): Promise<ApiResponse<Worker[]>> => {
   const { data, error } = await supabase
     .from("workers")
