@@ -8,7 +8,7 @@ import Image from 'next/image';
 import { formatCurrency } from '@/utils/format';
 
 const imageMap: Record<string, string> = {
-  'ac-repair-service': '/images/ac-jet.jpeg',
+  'ac-repair-service': '/images/ac-repair.png',
   'refrigerator-repair': '/images/fridge-repair.png',
   'washing-machine-repair': '/images/washing-machine.png',
   'microwave-repair': '/images/microwave-repair.png',

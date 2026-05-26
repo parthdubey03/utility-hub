@@ -32,37 +32,42 @@ interface SalonPlansGridProps {
 // Category visual configuration mapping
 const categoryMeta: Record<
   string,
-  { icon: React.ComponentType<any>; bg: string; text: string; iconBg: string }
+  { icon: React.ComponentType<any>; bg: string; text: string; iconBg: string; image: string }
 > = {
   waxing: {
     icon: Sparkles,
     bg: "from-pink-50/60 to-rose-50/20 border-pink-100/60 hover:border-pink-300",
     text: "text-pink-600",
-    iconBg: "bg-pink-100/80 text-pink-600"
+    iconBg: "bg-pink-100/80 text-pink-600",
+    image: "/images/wax.png"
   },
   "hair-care": {
     icon: Scissors,
     bg: "from-purple-50/60 to-indigo-50/20 border-purple-100/60 hover:border-purple-300",
     text: "text-purple-600",
-    iconBg: "bg-purple-100/80 text-purple-600"
+    iconBg: "bg-purple-100/80 text-purple-600",
+    image: "/images/hair-care.png"
   },
   facials: {
     icon: Smile,
     bg: "from-emerald-50/60 to-teal-50/20 border-emerald-100/60 hover:border-emerald-300",
     text: "text-emerald-600",
-    iconBg: "bg-emerald-100/80 text-emerald-600"
+    iconBg: "bg-emerald-100/80 text-emerald-600",
+    image: "/images/facial.png"
   },
   "manicure-pedicure": {
     icon: Heart,
     bg: "from-rose-50/60 to-red-50/20 border-rose-100/60 hover:border-rose-300",
     text: "text-rose-600",
-    iconBg: "bg-rose-100/80 text-rose-600"
+    iconBg: "bg-rose-100/80 text-rose-600",
+    image: "/images/mani-pedi.png"
   },
   makeup: {
     icon: Palette,
     bg: "from-amber-50/60 to-orange-50/20 border-amber-100/60 hover:border-amber-300",
     text: "text-amber-600",
-    iconBg: "bg-amber-100/80 text-amber-600"
+    iconBg: "bg-amber-100/80 text-amber-600",
+    image: "/images/makeup.png"
   }
 };
 
@@ -122,7 +127,8 @@ export default function SalonPlansGrid({
               icon: Sparkles,
               bg: "from-slate-50 to-white border-slate-100 hover:border-slate-300",
               text: "text-slate-600",
-              iconBg: "bg-slate-100 text-slate-600"
+              iconBg: "bg-slate-100 text-slate-600",
+              image: "/images/wax.png"
             };
             const IconComp = meta.icon;
 
@@ -131,28 +137,44 @@ export default function SalonPlansGrid({
                 key={cat.key}
                 onClick={() => setSelectedCategory(cat.key)}
                 className={cn(
-                  "group relative flex flex-col justify-between text-left p-6 sm:p-7 rounded-3xl border-2 bg-gradient-to-br transition-all duration-300 hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]",
+                  "group relative flex flex-col justify-between text-left rounded-3xl border-2 bg-gradient-to-br transition-all duration-300 hover:-translate-y-1 hover:shadow-lg active:scale-[0.98] overflow-hidden pb-6",
                   meta.bg
                 )}
               >
-                <div>
-                  <div className="flex items-center justify-between gap-4 mb-5">
-                    <div className={cn("p-3 rounded-2xl transition-transform group-hover:scale-110 shadow-sm", meta.iconBg)}>
-                      <IconComp className="w-6 h-6" />
-                    </div>
-                    <span className="text-[10px] sm:text-xs font-black px-3 py-1.5 rounded-full bg-white/90 border border-slate-100 shadow-sm text-slate-500 uppercase tracking-wider">
+                <div className="w-full">
+                  {/* Category Image Header - Flush with top/sides */}
+                  <div className="relative w-full aspect-[16/10] overflow-hidden mb-5 border-b border-slate-100/50 shadow-inner bg-slate-50 shrink-0">
+                    <img
+                      src={meta.image}
+                      alt={cat.label}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/20 via-transparent to-transparent" />
+                    
+                    {/* Badge positioned absolutely on the image */}
+                    <span className="absolute top-3 right-3 text-[10px] sm:text-xs font-black px-3 py-1.5 rounded-full bg-white/95 backdrop-blur-sm border border-slate-100 shadow-sm text-slate-600 uppercase tracking-wider">
                       {cat.plansCount} {detailT.salonServicesCount || "services"}
                     </span>
                   </div>
-                  <h3 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight mb-2 group-hover:text-blue-600 transition-colors">
-                    {cat.label}
-                  </h3>
-                  <p className="text-gray-500 text-xs sm:text-sm leading-relaxed mb-4">
-                    {cat.desc}
-                  </p>
+
+                  {/* Text Content - Padded inside the card */}
+                  <div className="px-5">
+                    <div className="flex items-center gap-3 mb-3">
+                      <div className={cn("p-2 rounded-xl transition-transform group-hover:scale-110 shadow-sm shrink-0", meta.iconBg)}>
+                        <IconComp className="w-4 h-4" />
+                      </div>
+                      <h3 className="text-lg font-black text-slate-900 tracking-tight group-hover:text-blue-600 transition-colors">
+                        {cat.label}
+                      </h3>
+                    </div>
+                    <p className="text-gray-500 text-xs sm:text-sm leading-relaxed mb-4 min-h-[40px]">
+                      {cat.desc}
+                    </p>
+                  </div>
                 </div>
                 
-                <div className="flex items-center gap-1.5 text-xs font-black text-blue-600 mt-4 group-hover:gap-2 transition-all">
+                {/* Explore Services footer link - Padded inside the card */}
+                <div className="px-5 flex items-center gap-1.5 text-xs font-black text-blue-600 mt-4 group-hover:gap-2 transition-all">
                   <span>Explore Services</span>
                   <ChevronRight className="w-4 h-4" />
                 </div>

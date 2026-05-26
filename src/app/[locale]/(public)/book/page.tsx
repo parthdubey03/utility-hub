@@ -85,6 +85,50 @@ function BookingForm() {
   }, [preselectedService, selectedPlanId, setValue, serviceOptions]);
 
   const selectedTime = watch('preferredTime');
+  const selectedDateStr = watch('preferredDate');
+
+  const getSlotStartHour = (slot: string): number => {
+    if (slot.startsWith('8:00 AM')) return 8;
+    if (slot.startsWith('10:00 AM')) return 10;
+    if (slot.startsWith('12:00 PM')) return 12;
+    if (slot.startsWith('2:00 PM')) return 14;
+    if (slot.startsWith('4:00 PM')) return 16;
+    if (slot.startsWith('6:00 PM')) return 18;
+    return 0;
+  };
+
+  const isSlotAvailable = (slot: string): boolean => {
+    if (!selectedDateStr) return true;
+    
+    const today = new Date();
+    const yyyy = today.getFullYear();
+    const mm = String(today.getMonth() + 1).padStart(2, '0');
+    const dd = String(today.getDate()).padStart(2, '0');
+    const todayStr = `${yyyy}-${mm}-${dd}`;
+    
+    if (selectedDateStr === todayStr) {
+      const slotHour = getSlotStartHour(slot);
+      const slotDate = new Date();
+      slotDate.setHours(slotHour, 0, 0, 0);
+      
+      const diffMs = slotDate.getTime() - today.getTime();
+      const diffHours = diffMs / (1000 * 60 * 60);
+      
+      return diffHours >= 2;
+    }
+    
+    if (selectedDateStr < todayStr) return false;
+    
+    return true;
+  };
+
+  useEffect(() => {
+    if (selectedDateStr && selectedTime) {
+      if (!isSlotAvailable(selectedTime)) {
+        setValue('preferredTime', '', { shouldValidate: true });
+      }
+    }
+  }, [selectedDateStr, selectedTime]);
 
   const onSubmit = async (data: BookingFormData) => {
     setSubmitting(true);
@@ -101,9 +145,11 @@ function BookingForm() {
     }
   };
 
-  const minDate = new Date();
-  minDate.setDate(minDate.getDate() + 1);
-  const minDateStr = minDate.toISOString().split('T')[0];
+  const today = new Date();
+  const yyyy = today.getFullYear();
+  const mm = String(today.getMonth() + 1).padStart(2, '0');
+  const dd = String(today.getDate()).padStart(2, '0');
+  const minDateStr = `${yyyy}-${mm}-${dd}`;
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
@@ -238,21 +284,27 @@ function BookingForm() {
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1.5">{t('preferredTime')}</label>
             <div className="grid grid-cols-2 gap-2 mt-1">
-              {timeSlots.map(slot => (
-                <button
-                  type="button"
-                  key={slot}
-                  onClick={() => setValue('preferredTime', slot, { shouldValidate: true })}
-                  className={cn(
-                    'text-xs py-2 px-2 rounded-lg border font-medium transition-all',
-                    selectedTime === slot
-                      ? 'bg-blue-600 text-white border-blue-600'
-                      : 'border-gray-200 text-gray-600 hover:border-blue-300'
-                  )}
-                >
-                  {slot}
-                </button>
-              ))}
+              {timeSlots.map(slot => {
+                const available = isSlotAvailable(slot);
+                return (
+                  <button
+                    type="button"
+                    key={slot}
+                    disabled={!available}
+                    onClick={() => setValue('preferredTime', slot, { shouldValidate: true })}
+                    className={cn(
+                      'text-xs py-2 px-2 rounded-lg border font-medium transition-all',
+                      selectedTime === slot
+                        ? 'bg-blue-600 text-white border-blue-600'
+                        : available
+                          ? 'border-gray-200 text-gray-600 hover:border-blue-300 cursor-pointer'
+                          : 'border-gray-100 bg-gray-50 text-gray-300 cursor-not-allowed opacity-50'
+                    )}
+                  >
+                    {slot}
+                  </button>
+                );
+              })}
             </div>
             <input type="hidden" {...register('preferredTime')} />
             {errors.preferredTime && <p className="text-red-500 text-xs mt-1">{errors.preferredTime.message}</p>}

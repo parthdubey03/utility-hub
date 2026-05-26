@@ -12,6 +12,9 @@ export interface BookingInvoice {
   discount: number;
   grandTotal: number;
   generatedAt: string;
+  productName?: string;
+  serialNumber?: string;
+  modelName?: string;
 }
 
 const INVOICE_SEPARATOR = "\n---INVOICE_DATA---\n";
@@ -281,8 +284,11 @@ export function printInvoice(
           }
           
           @media print {
+            @page {
+              margin: 0;
+            }
             body {
-              padding: 0;
+              padding: 20mm 15mm;
             }
             .invoice-card {
               max-width: 100%;
@@ -316,6 +322,9 @@ export function printInvoice(
                 ${booking.address}<br/>
                 ${booking.city}<br/>
                 <strong>Phone:</strong> +91 ${booking.phoneNumber}
+                ${invoice.productName ? `<br/><strong>Product:</strong> ${invoice.productName}` : ""}
+                ${invoice.modelName ? `<br/><strong>Model:</strong> ${invoice.modelName}` : ""}
+                ${invoice.serialNumber ? `<br/><strong>Serial No:</strong> ${invoice.serialNumber}` : ""}
               </p>
             </div>
             <div class="detail-section">
@@ -362,7 +371,7 @@ export function printInvoice(
           <div class="footer">
             <p style="font-weight: 600; color: #475569; font-size: 13px;">Thank you for choosing Utility Hub!</p>
             <p>This is a computer-generated invoice and does not require a physical signature.</p>
-            <p style="color: #cbd5e1; margin-top: 12px;">support@utilityhub.com | +91 99999 99999</p>
+            <p style="color: #cbd5e1; margin-top: 12px;">utilityservicehub@gmail.com | +91 63679 89006</p>
           </div>
         </div>
       </body>

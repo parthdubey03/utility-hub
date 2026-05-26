@@ -49,6 +49,9 @@ export default function AdminBookingsPage() {
   const [invoiceItems, setInvoiceItems] = useState<InvoiceItem[]>([]);
   const [newItemDesc, setNewItemDesc] = useState("");
   const [newItemPrice, setNewItemPrice] = useState("");
+  const [productName, setProductName] = useState("");
+  const [modelName, setModelName] = useState("");
+  const [serialNumber, setSerialNumber] = useState("");
   const [isSavingInvoice, setIsSavingInvoice] = useState(false);
 
   const invoiceSubtotal = invoiceItems.reduce((acc, item) => acc + item.price, 0);
@@ -61,6 +64,9 @@ export default function AdminBookingsPage() {
       const { invoice } = parseBookingDescription(selectedBooking.problemDescription);
       if (invoice) {
         setInvoiceItems(invoice.items);
+        setProductName(invoice.productName || "");
+        setModelName(invoice.modelName || "");
+        setSerialNumber(invoice.serialNumber || "");
         setIsEditingInvoice(false);
       } else {
         // Find default starting price for service category
@@ -69,10 +75,16 @@ export default function AdminBookingsPage() {
         const defaultPrice = service?.startingPrice || 299;
         
         setInvoiceItems([{ description: defaultName, price: defaultPrice }]);
+        setProductName("");
+        setModelName("");
+        setSerialNumber("");
         setIsEditingInvoice(true); // Default to form if not generated yet
       }
     } else {
       setInvoiceItems([]);
+      setProductName("");
+      setModelName("");
+      setSerialNumber("");
       setIsEditingInvoice(false);
     }
   }, [selectedBooking]);
@@ -706,6 +718,43 @@ export default function AdminBookingsPage() {
                         </div>
                       </div>
 
+                      {/* Product Details (Optional Fields) */}
+                      <div className="mb-6 bg-white border border-gray-100 p-5 rounded-xl shadow-sm space-y-4">
+                        <h4 className="text-xs font-bold text-gray-700 uppercase tracking-wider border-b border-gray-50 pb-2">Product Details (Optional)</h4>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                          <div>
+                            <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Product Name</label>
+                            <input
+                              type="text"
+                              placeholder="e.g. Split AC, LED TV"
+                              value={productName}
+                              onChange={(e) => setProductName(e.target.value)}
+                              className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-xs bg-white outline-none focus:border-blue-400 text-gray-700 font-medium"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Model Name</label>
+                            <input
+                              type="text"
+                              placeholder="e.g. MS-1234, LG-88"
+                              value={modelName}
+                              onChange={(e) => setModelName(e.target.value)}
+                              className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-xs bg-white outline-none focus:border-blue-400 text-gray-700 font-medium"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Serial Number</label>
+                            <input
+                              type="text"
+                              placeholder="e.g. SN-98765432"
+                              value={serialNumber}
+                              onChange={(e) => setSerialNumber(e.target.value)}
+                              className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-xs bg-white outline-none focus:border-blue-400 text-gray-700 font-medium"
+                            />
+                          </div>
+                        </div>
+                      </div>
+
                       {/* Calculations Summary */}
                       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-white border border-gray-100 p-4 rounded-xl mb-6 shadow-sm">
                         <div className="text-xs text-gray-400 space-y-1">
@@ -730,7 +779,10 @@ export default function AdminBookingsPage() {
                               tax: invoiceTax,
                               discount: 0,
                               grandTotal: invoiceGrandTotal,
-                              generatedAt: new Date().toISOString()
+                              generatedAt: new Date().toISOString(),
+                              productName: productName.trim() || undefined,
+                              modelName: modelName.trim() || undefined,
+                              serialNumber: serialNumber.trim() || undefined,
                             };
                             const { originalDescription } = parseBookingDescription(selectedBooking.problemDescription);
                             const updatedDesc = serializeBookingDescription(originalDescription, invoicePayload);
@@ -758,6 +810,9 @@ export default function AdminBookingsPage() {
                               const { invoice } = parseBookingDescription(selectedBooking.problemDescription);
                               if (invoice) {
                                 setInvoiceItems(invoice.items);
+                                setProductName(invoice.productName || "");
+                                setModelName(invoice.modelName || "");
+                                setSerialNumber(invoice.serialNumber || "");
                                 setIsEditingInvoice(false);
                               }
                             }}
@@ -782,6 +837,15 @@ export default function AdminBookingsPage() {
                             <p className="text-[9px] text-gray-400">{new Date(parseBookingDescription(selectedBooking.problemDescription).invoice?.generatedAt || '').toLocaleDateString("en-IN")}</p>
                           </div>
                         </div>
+
+                        {/* Optional Product Info */}
+                        {(productName || modelName || serialNumber) && (
+                          <div className="mb-4 text-[11px] bg-slate-50 border border-slate-100 p-2.5 rounded-lg space-y-1 text-gray-600">
+                            {productName && <div><span className="font-bold text-gray-400 mr-1 uppercase text-[9px] tracking-wider">Product:</span> <span className="font-medium text-gray-800">{productName}</span></div>}
+                            {modelName && <div><span className="font-bold text-gray-400 mr-1 uppercase text-[9px] tracking-wider">Model:</span> <span className="font-medium text-gray-800">{modelName}</span></div>}
+                            {serialNumber && <div><span className="font-bold text-gray-400 mr-1 uppercase text-[9px] tracking-wider">Serial No:</span> <span className="font-medium text-gray-800">{serialNumber}</span></div>}
+                          </div>
+                        )}
                         
                         <div className="space-y-2 mb-3">
                           {invoiceItems.map((item, idx) => (
