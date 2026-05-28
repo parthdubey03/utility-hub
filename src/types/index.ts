@@ -39,21 +39,40 @@ export interface Service {
   pricingPlans: PricingPlan[];
 }
 
+export interface BookingLineItem {
+  id: string; // Dynamic client-side temp_ id, maps to UUID on backend
+  serviceCategory: ServiceCategory;
+  subCategory?: string; // e.g. 'waxing', 'facials' for Salon
+  planId: string;
+  planName: string;
+  price: number;
+  quantity: number; // Prevent duplicate spam via quantity merge logic
+  duration?: string;
+  assignedWorkerId?: string; // Decoupled worker assignment per item
+  status: BookingStatus;
+}
+
 export interface BookingRequest {
   id: string;
   fullName: string;
   phoneNumber: string;
   address: string;
   city: string;
-  serviceCategory: ServiceCategory;
+  serviceCategory: ServiceCategory; // Main service category for fallback
   preferredDate: string;
   preferredTime: string;
   problemDescription: string;
   imageUrl?: string;
   status: BookingStatus;
-  assignedWorkerId?: string;
+  assignedWorkerId?: string; // Primary assigned worker for fallback
   createdAt: string;
   updatedAt: string;
+  
+  // New structured fields
+  lineItems?: BookingLineItem[];
+  subtotal?: number;
+  tax?: number;
+  grandTotal?: number;
 }
 
 export interface Worker {

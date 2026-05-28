@@ -3,6 +3,7 @@ import { BookingRequest } from "@/types";
 export interface InvoiceItem {
   description: string;
   price: number;
+  quantity?: number;
 }
 
 export interface BookingInvoice {
@@ -97,7 +98,10 @@ export function printInvoice(
       (item, idx) => `
     <tr style="border-bottom: 1px solid #f1f5f9;">
       <td style="padding: 14px 12px; text-align: left; color: #64748b; font-size: 13px;">${idx + 1}</td>
-      <td style="padding: 14px 12px; text-align: left; font-weight: 500; color: #1e293b; font-size: 13px;">${item.description}</td>
+      <td style="padding: 14px 12px; text-align: left; font-weight: 500; color: #1e293b; font-size: 13px;">
+        ${item.description}
+        ${item.quantity && item.quantity > 1 ? `<span style="color: #64748b; font-size: 11px; font-weight: 600; margin-left: 6px; background: #f1f5f9; padding: 2px 6px; border-radius: 4px;">x${item.quantity}</span>` : ""}
+      </td>
       <td style="padding: 14px 12px; text-align: right; font-weight: 600; color: #1e293b; font-size: 13px;">₹${item.price.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
     </tr>
   `
@@ -353,16 +357,8 @@ export function printInvoice(
 
           <div class="totals-wrapper">
             <table class="totals-table">
-              <tr>
-                <td>Subtotal</td>
-                <td style="text-align: right; font-weight: 600; color: #1e293b;">₹${invoice.total.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</td>
-              </tr>
-              <tr>
-                <td>GST (18%)</td>
-                <td style="text-align: right; font-weight: 600; color: #1e293b;">₹${invoice.tax.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</td>
-              </tr>
               <tr class="grand-total">
-                <td>Grand Total</td>
+                <td>Total Amount</td>
                 <td style="text-align: right;">₹${invoice.grandTotal.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</td>
               </tr>
             </table>

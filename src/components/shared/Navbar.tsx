@@ -3,17 +3,23 @@
 import { useState, useEffect } from 'react';
 import { Link, usePathname, useRouter } from '../../i18n/navigation';
 import { useParams } from 'next/navigation';
-import { Menu, X, Phone, Wrench, Globe } from 'lucide-react';
+import { Menu, X, Phone, Wrench, Globe, ShoppingBasket } from 'lucide-react';
 import { useTranslations, useLocale } from 'next-intl';
+import { useCartStore } from '@/store/cartStore';
+import CartDrawer from '../features/CartDrawer';
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [cartOpen, setCartOpen] = useState(false);
   const t = useTranslations('common');
   const locale = useLocale();
   const pathname = usePathname();
   const router = useRouter();
   const params = useParams();
+
+  const cartItems = useCartStore((state) => state.items);
+  const cartItemsCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
 
   const navLinks = [
     { label: t('home'), href: '/' },
@@ -91,6 +97,22 @@ export default function Navbar() {
               <Phone className="w-4 h-4" />
               <span>+91 63679 89006</span>
             </a>
+            
+            {/* Desktop Cart Button */}
+            <button
+              onClick={() => setCartOpen(true)}
+              type="button"
+              className="relative p-2 text-gray-600 hover:text-blue-600 hover:bg-gray-50 rounded-xl transition-all active:scale-95 flex items-center justify-center shrink-0"
+              aria-label="View Cart"
+            >
+              <ShoppingBasket className="w-6.5 h-6.5 text-gray-750" />
+              {cartItemsCount > 0 && (
+                <span className="absolute -top-1.5 -right-1.5 bg-blue-600 text-white text-[10px] font-black w-5 h-5 rounded-full flex items-center justify-center shadow-sm animate-in zoom-in duration-200">
+                  {cartItemsCount}
+                </span>
+              )}
+            </button>
+
             <Link
               href="/book"
               className="bg-blue-600 text-white text-sm font-semibold px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"
@@ -109,6 +131,22 @@ export default function Navbar() {
               <Globe className="w-3.5 h-3.5" />
               {locale === 'en' ? 'हिंदी' : 'English'}
             </button>
+            
+            {/* Mobile Cart Button */}
+            <button
+              onClick={() => setCartOpen(true)}
+              type="button"
+              className="relative p-2 text-gray-600 hover:text-blue-600 active:scale-95 transition-all mr-1 flex items-center justify-center shrink-0"
+              aria-label="View Cart"
+            >
+              <ShoppingBasket className="w-6.5 h-6.5 text-gray-750" />
+              {cartItemsCount > 0 && (
+                <span className="absolute -top-1 -right-1 bg-blue-600 text-white text-[9px] font-black w-4.5 h-4.5 rounded-full flex items-center justify-center shadow-sm animate-in zoom-in duration-200">
+                  {cartItemsCount}
+                </span>
+              )}
+            </button>
+
             <button
               className="p-2 rounded-lg text-gray-600 hover:bg-gray-100 transition-colors"
               onClick={() => setMenuOpen(v => !v)}
@@ -155,6 +193,9 @@ export default function Navbar() {
           </div>
         </div>
       )}
+
+      {/* Cart Drawer */}
+      <CartDrawer isOpen={cartOpen} onClose={() => setCartOpen(false)} />
     </nav>
   );
 }

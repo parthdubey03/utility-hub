@@ -57,14 +57,25 @@ export const updateBookingStatus = async (
 
 export const updateBookingInvoice = async (
   id: string,
-  problemDescription: string
+  problemDescription: string,
+  lineItems?: any[],
+  subtotal?: number,
+  tax?: number,
+  grandTotal?: number
 ): Promise<ApiResponse<BookingRequest>> => {
+  const updatePayload: any = {
+    problem_description: problemDescription,
+    updated_at: new Date().toISOString()
+  };
+
+  if (lineItems) updatePayload.line_items = lineItems;
+  if (typeof subtotal === 'number') updatePayload.subtotal = subtotal;
+  if (typeof tax === 'number') updatePayload.tax = tax;
+  if (typeof grandTotal === 'number') updatePayload.grand_total = grandTotal;
+
   const { data, error } = await supabase
     .from("bookings")
-    .update({ 
-      problem_description: problemDescription,
-      updated_at: new Date().toISOString() 
-    })
+    .update(updatePayload)
     .eq("id", id)
     .select()
     .single();
@@ -72,6 +83,60 @@ export const updateBookingInvoice = async (
   if (error) {
     return { success: false, error: error.message };
   }
+
+  return {
+    success: true,
+    data: mapDbBookingToBookingRequest(data),
+  };
+};
+
+export const assignLineItemWorker = async (
+  bookingId: string,
+  lineItemId: string,
+  workerId: string
+): Promise<ApiResponse<BookingRequest>> => {
+  // 1. Fetch current booking to get existing line items
+  const { data: booking, error: fError } = await supabase
+    .from("bookings")
+    .select("*")
+    .eq("id", bookingId)
+    .single();
+
+  if (fError || !booking) return { success: false, error: "Booking not found" };
+
+  // 2. Map line items and assign worker to the target item
+  const currentLineItems = booking.line_items || [];
+  const updatedLineItems = currentLineItems.map((item: any) => {
+    if (item.id === lineItemId) {
+      return { ...item, assignedWorkerId: workerId };
+    }
+    return item;
+  });
+
+  // 3. Aggregate all non-null assigned worker IDs
+  const workerIdsSet = new Set<string>();
+  updatedLineItems.forEach((item: any) => {
+    if (item.assignedWorkerId) {
+      workerIdsSet.add(item.assignedWorkerId);
+    }
+  });
+  const assignedWorkerIdsArray = Array.from(workerIdsSet);
+  const primaryWorkerId = assignedWorkerIdsArray[0] || null;
+
+  // 4. Update columns in Supabase
+  const { data, error } = await supabase
+    .from("bookings")
+    .update({
+      line_items: updatedLineItems,
+      assigned_worker_id: primaryWorkerId, // legacy fallback
+      status: "confirmed", // confirm booking
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", bookingId)
+    .select()
+    .single();
+
+  if (error) return { success: false, error: error.message };
 
   return {
     success: true,
@@ -201,7 +266,7 @@ export const assignWorker = async (bookingId: string, workerId: string): Promise
   };
 };
 
-// Helper to map snake_case DB fields to camelCase frontend types
+// Helper to map snake_case DB fields to camelCase frontend types (supporting fallback)
 const mapDbBookingToBookingRequest = (dbBooking: any): BookingRequest => ({
   id: dbBooking.id,
   fullName: dbBooking.full_name,
@@ -217,6 +282,12 @@ const mapDbBookingToBookingRequest = (dbBooking: any): BookingRequest => ({
   assignedWorkerId: dbBooking.assigned_worker_id,
   createdAt: dbBooking.created_at,
   updatedAt: dbBooking.updated_at,
+  
+  // Structured fields
+  lineItems: dbBooking.line_items || [],
+  subtotal: dbBooking.subtotal || dbBooking.grand_total || 0,
+  tax: dbBooking.tax || 0,
+  grandTotal: dbBooking.grand_total || 0,
 });
 
 const mapDbWorkerToWorker = (w: any): Worker => ({

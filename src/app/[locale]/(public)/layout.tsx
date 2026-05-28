@@ -1,5 +1,6 @@
 import Navbar from "@/components/shared/Navbar";
 import Footer from "@/components/shared/Footer";
+import StickyCartBanner from "@/components/shared/StickyCartBanner";
 import { setRequestLocale } from 'next-intl/server';
 
 export default async function PublicLayout({
@@ -19,6 +20,7 @@ export default async function PublicLayout({
         {children}
       </main>
       <Footer />
+      <StickyCartBanner />
     </>
   );
 }

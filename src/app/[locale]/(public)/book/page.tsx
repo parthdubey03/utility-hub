@@ -14,6 +14,7 @@ import { cn } from '@/lib/utils';
 import { useTranslations } from 'next-intl';
 import { getServices } from '@/services/services.service';
 import { formatCurrency } from '@/utils/format';
+import { useCartStore, CartItem } from '@/store/cartStore';
 
 function BookingForm() {
   const t = useTranslations('booking');
@@ -25,14 +26,14 @@ function BookingForm() {
   const { setLastBookingId, setBooking } = useBookingStore();
 
   const serviceOptions: { value: ServiceCategory; label: string }[] = [
-    { value: 'ac-repair', label: servicesT('ac-repair-service.title') },
+    { value: 'ac-repair', label: servicesT('ac-repair.title') },
     { value: 'refrigerator-repair', label: servicesT('refrigerator-repair.title') },
     { value: 'washing-machine-repair', label: servicesT('washing-machine-repair.title') },
     { value: 'microwave-repair', label: servicesT('microwave-repair.title') },
     { value: 'led-tv-repair', label: servicesT('led-tv-repair.title') },
-    { value: 'beauty-salon', label: servicesT('beauty-salon-at-home.title') },
-    { value: 'plumbing', label: servicesT('plumbing-services.title') },
-    { value: 'electrician', label: servicesT('electrician-services.title') },
+    { value: 'beauty-salon', label: servicesT('beauty-salon.title') },
+    { value: 'plumbing', label: servicesT('plumbing.title') },
+    { value: 'electrician', label: servicesT('electrician.title') },
   ];
 
   const timeSlots = [
@@ -45,6 +46,9 @@ function BookingForm() {
   ];
 
   const preselectedService = searchParams.get('service');
+  const selectedPlanId = searchParams.get('plan');
+
+  const { items: cartItems, getSubtotal, getTax, getGrandTotal, clearCart } = useCartStore();
 
   const {
     register,
@@ -59,30 +63,50 @@ function BookingForm() {
     },
   });
 
-  const selectedPlanId = searchParams.get('plan');
-
-  // Map slug to category and prefill plan details in description
+  // Dynamic service category resolution from first item
+  const firstItem = cartItems[0];
   useEffect(() => {
-    if (preselectedService) {
+    if (firstItem) {
+      setValue('serviceCategory', firstItem.serviceCategory);
+    }
+  }, [firstItem, setValue]);
+
+  // Auto-import preselected plan from direct url/link query parameters into cart on mount
+  useEffect(() => {
+    if (preselectedService && selectedPlanId) {
+      const match = serviceOptions.find(o => preselectedService.includes(o.value));
+      if (match) {
+        getServices().then(services => {
+          const serviceObj = services.find(s => s.slug === preselectedService);
+          if (serviceObj) {
+            const planObj = serviceObj.pricingPlans.find(p => p.id === selectedPlanId);
+            if (planObj) {
+              const alreadyInCart = cartItems.some((i: CartItem) => i.planId === planObj.id);
+              if (!alreadyInCart) {
+                useCartStore.getState().addItem({
+                  serviceCategory: match.value,
+                  planId: planObj.id,
+                  planName: planObj.name,
+                  price: planObj.price,
+                  duration: planObj.duration
+                });
+              }
+            }
+          }
+        });
+      }
+    }
+  }, [preselectedService, selectedPlanId]);
+
+  // Map slug to category and prefill plan details if legacy direct page is loaded without plan parameter
+  useEffect(() => {
+    if (preselectedService && !selectedPlanId) {
       const match = serviceOptions.find(o => preselectedService.includes(o.value));
       if (match) {
         setValue('serviceCategory', match.value);
-        
-        // Find matching plan to prefill problem description
-        if (selectedPlanId) {
-          getServices().then(services => {
-            const serviceObj = services.find(s => s.slug === preselectedService);
-            if (serviceObj) {
-              const planObj = serviceObj.pricingPlans.find(p => p.id === selectedPlanId);
-              if (planObj) {
-                setValue('problemDescription', `Selected Plan: ${planObj.name} (${formatCurrency(planObj.price)})`);
-              }
-            }
-          });
-        }
       }
     }
-  }, [preselectedService, selectedPlanId, setValue, serviceOptions]);
+  }, [preselectedService, setValue, serviceOptions]);
 
   const selectedTime = watch('preferredTime');
   const selectedDateStr = watch('preferredDate');
@@ -134,10 +158,32 @@ function BookingForm() {
     setSubmitting(true);
     try {
       const { city: _, ...rest } = data;
-      const res = await createBooking({ ...rest, city: 'Alwar' });
+
+      // Construct formal booking payload
+      const payload = {
+        ...rest,
+        city: 'Alwar',
+        lineItems: cartItems.map((item: CartItem) => ({
+          id: item.id,
+          serviceCategory: item.serviceCategory,
+          subCategory: item.subCategory,
+          planId: item.planId,
+          planName: item.planName,
+          price: item.price,
+          quantity: item.quantity,
+          duration: item.duration,
+          status: 'pending' as const
+        })),
+        subtotal: getSubtotal(),
+        tax: getTax(),
+        grandTotal: getGrandTotal()
+      };
+
+      const res = await createBooking(payload);
       if (res.success && res.data) {
         setLastBookingId(res.data.id);
         setBooking(res.data);
+        clearCart(); // Clear the cart on successful booking
         router.push('/booking-success');
       }
     } finally {
@@ -241,24 +287,57 @@ function BookingForm() {
         </h2>
         <div className="grid sm:grid-cols-2 gap-4">
           <div className="sm:col-span-2">
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">{t('serviceRequired')}</label>
-            <div className="relative">
-              <select
-                {...register('serviceCategory')}
-                className={cn(
-                  'w-full px-4 py-3 rounded-xl border text-sm outline-none transition-colors appearance-none bg-white',
-                  errors.serviceCategory
-                    ? 'border-red-400 bg-red-50'
-                    : 'border-gray-200 focus:border-blue-500'
-                )}
-              >
-                <option value="">{t('serviceRequired')}</option>
-                {serviceOptions.map(o => (
-                  <option key={o.value} value={o.value}>{o.label}</option>
-                ))}
-              </select>
-              <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
-            </div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">{t('serviceRequired')}</label>
+            
+            {cartItems.length > 0 ? (
+              /* Itemized Cart Summary inside Booking Form */
+              <div className="space-y-3 mb-2 bg-slate-50 p-4 sm:p-5 rounded-2xl border border-slate-100 animate-in fade-in slide-in-from-top-2 duration-200">
+                <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Selected Services ({cartItems.length})</label>
+                <div className="space-y-2">
+                  {cartItems.map((item: CartItem) => (
+                    <div key={item.id} className="flex justify-between items-center bg-white border border-gray-100 px-4 py-3 rounded-xl shadow-sm">
+                      <div>
+                        <h4 className="font-extrabold text-slate-800 text-xs leading-snug">{item.planName}</h4>
+                        <p className="text-[9px] text-gray-400 font-extrabold uppercase mt-0.5">
+                          {serviceOptions.find(o => o.value === item.serviceCategory)?.label || item.serviceCategory}
+                          {item.subCategory && ` › ${item.subCategory}`}
+                        </p>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <p className="text-[10px] font-extrabold text-gray-400">Qty: {item.quantity}</p>
+                        <p className="text-xs font-black text-blue-600 mt-0.5">{formatCurrency(item.price * item.quantity)}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                
+                {/* Total Summary */}
+                <div className="pt-3 border-t border-slate-200/60 flex justify-between items-baseline mt-4 px-1">
+                  <span className="text-gray-500 font-bold text-xs uppercase tracking-wider">Total Booking Amount:</span>
+                  <span className="text-lg font-black text-blue-600">{formatCurrency(getGrandTotal())}</span>
+                </div>
+                <input type="hidden" {...register('serviceCategory')} />
+              </div>
+            ) : (
+              /* Fallback Single Service dropdown for backwards compatibility */
+              <div className="relative">
+                <select
+                  {...register('serviceCategory')}
+                  className={cn(
+                    'w-full px-4 py-3 rounded-xl border text-sm outline-none transition-colors appearance-none bg-white',
+                    errors.serviceCategory
+                      ? 'border-red-400 bg-red-50'
+                      : 'border-gray-200 focus:border-blue-500'
+                  )}
+                >
+                  <option value="">{t('serviceRequired')}</option>
+                  {serviceOptions.map(o => (
+                    <option key={o.value} value={o.value}>{o.label}</option>
+                  ))}
+                </select>
+                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+              </div>
+            )}
             {errors.serviceCategory && <p className="text-red-500 text-xs mt-1">{errors.serviceCategory.message}</p>}
           </div>
 

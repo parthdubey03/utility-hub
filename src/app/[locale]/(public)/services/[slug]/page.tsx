@@ -18,6 +18,8 @@ import { mockTestimonials } from "@/mock/testimonials.mock";
 import { cn } from "@/lib/utils";
 import FaqAccordion from "@/components/features/FaqAccordion";
 import SalonPlansGrid from "@/components/features/SalonPlansGrid";
+import InspectionBookingActions from "@/components/features/InspectionBookingActions";
+import MobileStickyBar from "@/components/features/MobileStickyBar";
 import { formatCurrency } from "@/utils/format";
 import { getTranslations } from "next-intl/server";
 
@@ -60,7 +62,7 @@ export default async function ServiceDetailPage({ params }: Props) {
   const servicesT = await getTranslations({ locale, namespace: "services" });
 
   const plans = service.pricingPlans;
-  const isInspectionService = service.slug === "plumbing-services" || service.slug === "electrician-services";
+  const isInspectionService = service.slug === "plumbing" || service.slug === "electrician";
 
   const reviews = mockTestimonials
     .filter((t) =>
@@ -69,8 +71,8 @@ export default async function ServiceDetailPage({ params }: Props) {
     .slice(0, 3);
 
   // Dynamic translated details
-  const serviceTitle = servicesT(`${service.slug}.title`);
-  const serviceDesc = servicesT(`${service.slug}.description`);
+  const serviceTitle = servicesT.has(`${service.slug}.title`) ? servicesT(`${service.slug}.title` as any) : service.title;
+  const serviceDesc = servicesT.has(`${service.slug}.description`) ? servicesT(`${service.slug}.description` as any) : service.description;
 
   return (
     <div className="min-h-screen bg-gray-50 pb-24">
@@ -133,7 +135,7 @@ export default async function ServiceDetailPage({ params }: Props) {
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-gray-100 pb-5">
                 <div className="flex items-center gap-3.5">
                   <div className="p-3 bg-blue-50 rounded-xl text-blue-600">
-                    {service.slug === "plumbing-services" ? (
+                    {service.slug === "plumbing" ? (
                       <Wrench className="w-6 h-6" />
                     ) : (
                       <Zap className="w-6 h-6" />
@@ -188,12 +190,15 @@ export default async function ServiceDetailPage({ params }: Props) {
                 <p className="text-gray-400 text-xs text-center sm:text-left leading-normal">
                   * Note: The visiting fee is fully adjusted / waived if you proceed with the suggested repair work quotation!
                 </p>
-                <Link
-                  href={`/book?service=${service.slug}&plan=${plans[0]?.id || ""}`}
-                  className="w-full sm:w-auto bg-blue-600 text-center text-white font-extrabold px-8 py-3.5 rounded-xl hover:bg-blue-700 hover:shadow-lg transition-all active:scale-95 text-sm shrink-0 shadow-md shadow-blue-600/10"
-                >
-                  {detailT("bookNow")}
-                </Link>
+                <InspectionBookingActions
+                  serviceCategory={service.category}
+                  planId={plans[0]?.id || `${service.slug}-visit`}
+                  planName={plans[0]?.name || detailT("inspectionVisit")}
+                  price={service.startingPrice}
+                  addToCartText={detailT("addToCart") || "Add to Cart"}
+                  bookNowText={detailT("bookNow")}
+                  addedToCartText={detailT("addedToCart") || "Added!"}
+                />
               </div>
             </div>
           ) : (
@@ -420,12 +425,13 @@ export default async function ServiceDetailPage({ params }: Props) {
             {formatCurrency(service.startingPrice)}
           </p>
         </div>
-        <Link
-          href={`/book?service=${service.slug}`}
-          className="bg-blue-600 text-white font-extrabold text-sm px-6 py-3 rounded-xl hover:bg-blue-700 transition-colors shadow-md active:scale-95"
-        >
-          {detailT("bookNow")}
-        </Link>
+        <MobileStickyBar
+          serviceCategory={service.category}
+          planId={plans[0]?.id || `${service.slug}-visit`}
+          planName={plans[0]?.name || detailT("inspectionVisit")}
+          price={service.startingPrice}
+          bookNowText={detailT("bookNow")}
+        />
       </div>
     </div>
   );

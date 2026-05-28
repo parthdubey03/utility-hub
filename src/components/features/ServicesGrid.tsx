@@ -8,14 +8,14 @@ import Image from 'next/image';
 import { formatCurrency } from '@/utils/format';
 
 const imageMap: Record<string, string> = {
-  'ac-repair-service': '/images/ac-repair.png',
+  'ac-repair': '/images/ac-repair.png',
   'refrigerator-repair': '/images/fridge-repair.png',
   'washing-machine-repair': '/images/washing-machine.png',
   'microwave-repair': '/images/microwave-repair.png',
   'led-tv-repair': '/images/tv-repair.png',
-  'beauty-salon-at-home': '/images/salon-home.png',
-  'plumbing-services': '/images/plumbing.png',
-  'electrician-services': '/images/electrician.png',
+  'beauty-salon': '/images/salon-home.png',
+  'plumbing': '/images/plumbing.png',
+  'electrician': '/images/electrician.png',
 };
 
 
@@ -50,14 +50,14 @@ export default function ServicesGrid() {
                 <div className="w-20 h-20 flex items-center justify-center mb-4 transition-all duration-300 group-hover:scale-110 relative">
                   <Image
                     src={imagePath}
-                    alt={servicesT(`${service.slug}.title` as any)}
+                    alt={servicesT.has(`${service.slug}.title`) ? servicesT(`${service.slug}.title` as any) : service.slug}
                     width={80}
                     height={80}
                     className="object-contain"
                   />
                 </div>
                 <h3 className="text-[15px] font-extrabold text-slate-900 group-hover:text-blue-600 transition-colors leading-snug mb-1.5">
-                  {servicesT(`${service.slug}.title` as any)}
+                  {servicesT.has(`${service.slug}.title`) ? servicesT(`${service.slug}.title` as any) : service.slug}
                 </h3>
                 <div className="flex flex-col items-center">
                   <span className="text-[10px] text-slate-400 uppercase tracking-wider font-bold mb-0.5">{t('startingFrom')}</span>

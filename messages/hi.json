@@ -129,7 +129,7 @@
     }
   },
   "services": {
-    "ac-repair-service": {
+    "ac-repair": {
       "title": "एसी मरम्मत और सर्विस",
       "description": "पेशेवर एसी रखरखाव, मरम्मत और गैस रिफिल"
     },
@@ -149,15 +149,15 @@
       "title": "एलईडी टीवी मरम्मत",
       "description": "सभी ब्रांडों के लिए ऑन-साइट टीवी मरम्मत"
     },
-    "beauty-salon-at-home": {
+    "beauty-salon": {
       "title": "घर पर सैलून",
       "description": "घर पर प्रीमियम वैक्सिंग, मैनी-पेडी और बॉडी मसाज"
     },
-    "plumbing-services": {
+    "plumbing": {
       "title": "प्लंबिंग सेवाएं",
       "description": "सभी घरेलू जरूरतों के लिए प्रमाणित प्लंबर"
     },
-    "electrician-services": {
+    "electrician": {
       "title": "इलेक्ट्रीशियन सेवाएं",
       "description": "सभी घरेलू जरूरतों के लिए प्रमाणित इलेक्ट्रीशियन"
     }
@@ -250,6 +250,19 @@
       "makeup": "पार्टी लुक और सुंदर ब्राइडल मेकअप कॉम्बो"
     },
     "salonBackToCategories": "श्रेणियों पर वापस जाएं",
-    "salonServicesCount": "सेवाएं"
+    "salonServicesCount": "सेवाएं",
+    "addToCart": "कार्ट में जोड़ें",
+    "addedToCart": "कार्ट में जोड़ा गया"
+  },
+  "cart": {
+    "title": "आपकी कार्ट",
+    "emptyTitle": "आपकी कार्ट खाली है",
+    "emptyDesc": "बुकिंग शुरू करने के लिए कार्ट में सेवाएं जोड़ें!",
+    "browseServices": "सेवाएं देखें",
+    "totalAmount": "कुल राशि",
+    "checkout": "बुकिंग के लिए आगे बढ़ें",
+    "addToCart": "कार्ट में जोड़ें",
+    "addedToCart": "कार्ट में जोड़ा गया",
+    "createAdhocInvoice": "एड-हॉक बिल बनाएं"
   }
 }

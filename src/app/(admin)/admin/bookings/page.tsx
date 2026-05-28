@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Image from "next/image";
 import { Search, Filter, Loader2, ChevronDown, Calendar, Clock, User, MapPin, Phone, Info, X, ExternalLink, UserPlus, CheckCircle2, Receipt, Plus, Trash2, Printer, Edit3 } from "lucide-react";
 import { BookingRequest, Worker } from "@/types";
 import { getAdminBookings, updateBookingStatus, rescheduleBooking, getAvailableWorkers, assignWorker, updateBookingInvoice } from "@/services/admin.service";
@@ -55,8 +56,33 @@ export default function AdminBookingsPage() {
   const [isSavingInvoice, setIsSavingInvoice] = useState(false);
 
   const invoiceSubtotal = invoiceItems.reduce((acc, item) => acc + item.price, 0);
-  const invoiceTax = Math.round(invoiceSubtotal * 0.18);
-  const invoiceGrandTotal = invoiceSubtotal + invoiceTax;
+  const invoiceTax = 0; // GST is removed
+  const invoiceGrandTotal = invoiceSubtotal;
+
+  // Get base service charge details for selected booking
+  const selectedService = selectedBooking
+    ? mockServices.find((s) => s.category === selectedBooking.serviceCategory)
+    : null;
+  const baseChargeName = selectedBooking
+    ? `${selectedService?.title || selectedBooking.serviceCategory.replace(/-/g, " ")} (Base Charge)`
+    : "";
+  const baseChargePrice = selectedService?.startingPrice || 299;
+  const hasBaseCharge = invoiceItems.some((item) => item.description === baseChargeName);
+
+  // Ad-Hoc Invoice Creator state variables
+  const [showAdhocModal, setShowAdhocModal] = useState(false);
+  const [adhocName, setAdhocName] = useState("");
+  const [adhocPhone, setAdhocPhone] = useState("");
+  const [adhocAddress, setAdhocAddress] = useState("");
+  const [adhocCity, setAdhocCity] = useState("Alwar");
+  const [adhocCategory, setAdhocCategory] = useState("ac-repair");
+  const [adhocProduct, setAdhocProduct] = useState("");
+  const [adhocModel, setAdhocModel] = useState("");
+  const [adhocSerial, setAdhocSerial] = useState("");
+  const [adhocDate, setAdhocDate] = useState(new Date().toISOString().split("T")[0]);
+  const [adhocItems, setAdhocItems] = useState<InvoiceItem[]>([{ description: "Service Charge", price: 299, quantity: 1 }]);
+  const [newAdhocDesc, setNewAdhocDesc] = useState("");
+  const [newAdhocPrice, setNewAdhocPrice] = useState("");
 
   // Initialize invoice items when selectedBooking changes
   useEffect(() => {
@@ -68,13 +94,20 @@ export default function AdminBookingsPage() {
         setModelName(invoice.modelName || "");
         setSerialNumber(invoice.serialNumber || "");
         setIsEditingInvoice(false);
+      } else if (selectedBooking.lineItems && selectedBooking.lineItems.length > 0) {
+        // Populate from structured JSONB line items
+        setInvoiceItems(selectedBooking.lineItems.map(item => ({
+          description: item.planName,
+          price: item.price * item.quantity,
+          quantity: item.quantity
+        })));
+        setProductName("");
+        setModelName("");
+        setSerialNumber("");
+        setIsEditingInvoice(false);
       } else {
-        // Find default starting price for service category
-        const service = mockServices.find(s => s.category === selectedBooking.serviceCategory);
-        const defaultName = `${service?.title || selectedBooking.serviceCategory.replace(/-/g, ' ')} (Base Charge)`;
-        const defaultPrice = service?.startingPrice || 299;
-        
-        setInvoiceItems([{ description: defaultName, price: defaultPrice }]);
+        // Fallback prefill with base charge
+        setInvoiceItems([{ description: baseChargeName, price: baseChargePrice, quantity: 1 }]);
         setProductName("");
         setModelName("");
         setSerialNumber("");
@@ -87,7 +120,7 @@ export default function AdminBookingsPage() {
       setSerialNumber("");
       setIsEditingInvoice(false);
     }
-  }, [selectedBooking]);
+  }, [selectedBooking, baseChargeName, baseChargePrice]);
 
   useEffect(() => {
     getAdminBookings().then((res) => {
@@ -171,11 +204,33 @@ export default function AdminBookingsPage() {
 
   return (
     <div className="max-w-6xl mx-auto pb-20">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">Bookings</h1>
-        <p className="text-gray-400 text-sm mt-1">
-          Manage and track all service bookings
-        </p>
+      <div className="mb-6 flex flex-col sm:flex-row justify-between sm:items-center gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">Bookings</h1>
+          <p className="text-gray-400 text-sm mt-0.5">
+            Manage and track all service bookings
+          </p>
+        </div>
+        <button
+          onClick={() => {
+            // Reset ad-hoc fields
+            setAdhocName("");
+            setAdhocPhone("");
+            setAdhocAddress("");
+            setAdhocCity("Alwar");
+            setAdhocCategory("ac-repair");
+            setAdhocProduct("");
+            setAdhocModel("");
+            setAdhocSerial("");
+            setAdhocDate(new Date().toISOString().split("T")[0]);
+            setAdhocItems([{ description: "Service Charge", price: 299, quantity: 1 }]);
+            setShowAdhocModal(true);
+          }}
+          className="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition-all shadow-sm flex items-center gap-1.5 w-fit active:scale-95 shrink-0"
+        >
+          <Receipt className="w-4 h-4" />
+          Create Ad-Hoc Invoice
+        </button>
       </div>
 
       {/* Filters */}
@@ -307,9 +362,19 @@ export default function AdminBookingsPage() {
                       </p>
                     </td>
                     <td className="px-4 py-4">
-                      <span className="capitalize text-gray-700">
-                        {b.serviceCategory.replace(/-/g, " ")}
-                      </span>
+                      {b.lineItems && b.lineItems.length > 0 ? (
+                        <div className="flex flex-col gap-1">
+                          {b.lineItems.map((item, idx) => (
+                            <span key={item.id || idx} className="text-xs bg-slate-100 text-slate-700 px-2 py-0.5 rounded font-medium border border-slate-200/50 w-fit truncate max-w-[150px]">
+                              {item.planName} {item.quantity > 1 ? `x${item.quantity}` : ""}
+                            </span>
+                          ))}
+                        </div>
+                      ) : (
+                        <span className="capitalize text-gray-700 text-xs">
+                          {b.serviceCategory.replace(/-/g, " ")}
+                        </span>
+                      )}
                     </td>
                     <td className="px-4 py-4">
                       <p className="text-gray-600 text-xs line-clamp-2 max-w-[200px]" title={parseBookingDescription(b.problemDescription).originalDescription}>
@@ -318,12 +383,30 @@ export default function AdminBookingsPage() {
                     </td>
                     <td className="px-4 py-4 text-gray-600">{b.city}</td>
                     <td className="px-4 py-4">
-                      {b.assignedWorkerId ? (
+                      {b.lineItems && b.lineItems.length > 0 ? (
+                        <div className="flex flex-col gap-1.5">
+                          {b.lineItems.map((item, idx) => {
+                            const assignedWorkerName = item.assignedWorkerId ? workersMap[item.assignedWorkerId] : null;
+                            return (
+                              <div key={item.id || idx} className="flex items-center gap-1.5 text-[11px]">
+                                <span className="text-[10px] text-slate-400 font-bold uppercase truncate max-w-[80px]" title={item.planName}>{item.planName}:</span>
+                                {assignedWorkerName ? (
+                                  <span className="text-gray-700 font-semibold whitespace-nowrap bg-blue-50 text-blue-700 px-1.5 py-0.5 rounded border border-blue-100/50">
+                                    {assignedWorkerName}
+                                  </span>
+                                ) : (
+                                  <span className="text-gray-400 italic text-[10px]">Unassigned</span>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      ) : b.assignedWorkerId ? (
                         <div className="flex items-center gap-2">
                           <div className="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center text-[10px] text-blue-600 font-bold">
                             {workersMap[b.assignedWorkerId]?.charAt(0) || "W"}
                           </div>
-                          <span className="text-gray-700 font-medium whitespace-nowrap">
+                          <span className="text-gray-700 font-medium whitespace-nowrap text-xs">
                             {workersMap[b.assignedWorkerId] || "Loading..."}
                           </span>
                         </div>
@@ -521,12 +604,30 @@ export default function AdminBookingsPage() {
 
                   <section>
                     <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest block mb-2">Service Details</label>
-                    <div className="flex items-center gap-3 text-gray-800">
-                      <div className="p-2 bg-blue-50 rounded-lg text-blue-600">
-                        <Info className="w-4 h-4" />
+                    {selectedBooking.lineItems && selectedBooking.lineItems.length > 0 ? (
+                      <div className="space-y-2">
+                        {selectedBooking.lineItems.map((item, idx) => (
+                          <div key={item.id || idx} className="flex items-center gap-3 text-gray-800 bg-slate-50 border border-slate-100 p-2.5 rounded-xl shadow-sm">
+                            <div className="p-1.5 bg-blue-50 text-blue-600 rounded-lg shrink-0">
+                              <Info className="w-3.5 h-3.5" />
+                            </div>
+                            <div className="min-w-0">
+                              <p className="font-bold text-xs truncate">{item.planName}</p>
+                              <p className="text-[9px] text-gray-400 font-extrabold uppercase mt-0.5">
+                                {item.serviceCategory.replace(/-/g, " ")} {item.quantity > 1 ? `x${item.quantity}` : ""}
+                              </p>
+                            </div>
+                          </div>
+                        ))}
                       </div>
-                      <span className="font-semibold capitalize">{selectedBooking.serviceCategory.replace(/-/g, " ")}</span>
-                    </div>
+                    ) : (
+                      <div className="flex items-center gap-3 text-gray-800">
+                        <div className="p-2 bg-blue-50 rounded-lg text-blue-600">
+                          <Info className="w-4 h-4" />
+                        </div>
+                        <span className="font-semibold capitalize">{selectedBooking.serviceCategory.replace(/-/g, " ")}</span>
+                      </div>
+                    )}
                   </section>
 
                   <section>
@@ -553,43 +654,69 @@ export default function AdminBookingsPage() {
                 <div className="space-y-6">
                   <section className="bg-blue-50/50 p-4 rounded-2xl border border-blue-100">
                     <label className="text-[10px] font-bold text-blue-600 uppercase tracking-widest block mb-3">
-                      {selectedBooking.assignedWorkerId ? "Assigned Worker" : "Worker Assignment"}
+                      Worker Assignment per Item
                     </label>
                     
-                    <div className="space-y-3">
-                      <div className="relative">
-                        <UserPlus className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                        <select
-                          value={selectedBooking.assignedWorkerId || ""}
-                          disabled={loadingWorkers || isAssigning}
-                          onChange={(e) => handleAssignWorker(e.target.value)}
-                          className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 outline-none focus:border-blue-400 text-sm appearance-none bg-white disabled:opacity-50"
-                        >
-                          <option value="">{loadingWorkers ? "Checking availability..." : "Select a worker"}</option>
-                          {availableWorkers.map((w) => (
-                            <option key={w.id} value={w.id}>
-                              {w.name} ({w.rating}⭐) {w.id === selectedBooking.assignedWorkerId ? "(Currently Assigned)" : ""}
-                            </option>
-                          ))}
-                        </select>
-                        {isAssigning ? (
-                          <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-blue-600 animate-spin" />
-                        ) : (
-                          <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
-                        )}
+                    {selectedBooking.lineItems && selectedBooking.lineItems.length > 0 ? (
+                      <div className="space-y-4">
+                        {selectedBooking.lineItems.map((item, idx) => (
+                          <div key={item.id || idx} className="space-y-1.5 bg-white p-3 rounded-xl border border-slate-100 shadow-sm animate-in fade-in slide-in-from-top-1 duration-150">
+                            <span className="text-[10px] font-extrabold text-slate-500 uppercase tracking-wide block truncate max-w-[200px]">{item.planName}</span>
+                            <div className="relative">
+                              <UserPlus className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400" />
+                              <select
+                                value={item.assignedWorkerId || ""}
+                                disabled={loadingWorkers || isAssigning}
+                                onChange={async (e) => {
+                                  setIsAssigning(true);
+                                  const { assignLineItemWorker } = await import("@/services/admin.service");
+                                  const res = await assignLineItemWorker(selectedBooking.id, item.id, e.target.value);
+                                  if (res.success && res.data) {
+                                    setBookings((prev) => prev.map((b) => (b.id === selectedBooking.id ? res.data! : b)));
+                                    setSelectedBooking(res.data);
+                                  }
+                                  setIsAssigning(false);
+                                }}
+                                className="w-full pl-8 pr-6 py-1.5 rounded-lg border border-gray-200 outline-none focus:border-blue-400 text-xs appearance-none bg-white disabled:opacity-50 font-medium"
+                              >
+                                <option value="">Select technician</option>
+                                {availableWorkers.map((w) => (
+                                  <option key={w.id} value={w.id}>
+                                    {w.name} ({w.rating}⭐)
+                                  </option>
+                                ))}
+                              </select>
+                              <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400 pointer-events-none" />
+                            </div>
+                          </div>
+                        ))}
                       </div>
-                      
-                      {selectedBooking.assignedWorkerId && (
-                        <div className="flex items-center gap-2 text-[10px] text-green-600 font-bold">
-                          <CheckCircle2 className="w-3 h-3" />
-                          Worker assigned and ready.
+                    ) : (
+                      /* Fallback legacy single worker assignment dropdown */
+                      <div className="space-y-3">
+                        <div className="relative">
+                          <UserPlus className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                          <select
+                            value={selectedBooking.assignedWorkerId || ""}
+                            disabled={loadingWorkers || isAssigning}
+                            onChange={(e) => handleAssignWorker(e.target.value)}
+                            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 outline-none focus:border-blue-400 text-sm appearance-none bg-white disabled:opacity-50"
+                          >
+                            <option value="">{loadingWorkers ? "Checking availability..." : "Select a worker"}</option>
+                            {availableWorkers.map((w) => (
+                              <option key={w.id} value={w.id}>
+                                {w.name} ({w.rating}⭐) {w.id === selectedBooking.assignedWorkerId ? "(Currently Assigned)" : ""}
+                              </option>
+                            ))}
+                          </select>
+                          <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
                         </div>
-                      )}
+                      </div>
+                    )}
 
-                      {!loadingWorkers && availableWorkers.length === 0 && !selectedBooking.assignedWorkerId && (
-                        <p className="text-[10px] text-red-500 font-medium">No available workers for this slot.</p>
-                      )}
-                    </div>
+                    {!loadingWorkers && availableWorkers.length === 0 && !selectedBooking.assignedWorkerId && (
+                      <p className="text-[10px] text-red-500 font-medium mt-2">No available workers for this slot.</p>
+                    )}
                   </section>
 
                   <section>
@@ -613,10 +740,12 @@ export default function AdminBookingsPage() {
                         rel="noreferrer"
                         className="group relative block aspect-video w-full rounded-xl overflow-hidden border border-gray-100 bg-gray-50"
                       >
-                        <img 
+                        <Image 
                           src={selectedBooking.imageUrl} 
                           alt="Issue" 
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                          fill
+                          sizes="(max-width: 768px) 100vw, 50vw"
+                          className="object-cover group-hover:scale-105 transition-transform duration-300"
                         />
                         <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                           <ExternalLink className="w-6 h-6 text-white" />
@@ -663,19 +792,32 @@ export default function AdminBookingsPage() {
                             <span className="font-medium text-gray-700">{item.description}</span>
                             <div className="flex items-center gap-3">
                               <span className="font-semibold text-gray-900">₹{item.price.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</span>
-                              {idx > 0 && (
-                                <button
-                                  type="button"
-                                  onClick={() => setInvoiceItems(prev => prev.filter((_, i) => i !== idx))}
-                                  className="text-red-400 hover:text-red-600 transition-colors p-1"
-                                >
-                                  <Trash2 className="w-4 h-4" />
-                                </button>
-                              )}
+                              <button
+                                type="button"
+                                onClick={() => setInvoiceItems(prev => prev.filter((_, i) => i !== idx))}
+                                className="text-red-400 hover:text-red-600 transition-colors p-1"
+                                title="Delete item"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
                             </div>
                           </div>
                         ))}
                       </div>
+
+                      {/* Quick-add Service Charge option */}
+                      {!hasBaseCharge && selectedBooking && (
+                        <div className="mb-4">
+                          <button
+                            type="button"
+                            onClick={() => setInvoiceItems(prev => [{ description: baseChargeName, price: baseChargePrice }, ...prev])}
+                            className="text-xs font-semibold text-blue-600 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-100 hover:border-blue-200 px-3 py-1.5 rounded-xl transition-all inline-flex items-center gap-1.5 active:scale-95 shadow-sm"
+                          >
+                            <Plus className="w-3.5 h-3.5" />
+                            Apply Base Service Charge (₹{baseChargePrice})
+                          </button>
+                        </div>
+                      )}
 
                       {/* Add New Item Inputs */}
                       <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 mb-6 bg-blue-50/20 p-3.5 rounded-xl border border-blue-50/50">
@@ -756,13 +898,11 @@ export default function AdminBookingsPage() {
                       </div>
 
                       {/* Calculations Summary */}
-                      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-white border border-gray-100 p-4 rounded-xl mb-6 shadow-sm">
-                        <div className="text-xs text-gray-400 space-y-1">
-                          <div>Subtotal: <span className="font-semibold text-gray-600">₹{invoiceSubtotal.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</span></div>
-                          <div>GST (18%): <span className="font-semibold text-gray-600">₹{invoiceTax.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</span></div>
+                      <div className="flex justify-between items-center bg-white border border-gray-100 p-4 rounded-xl mb-6 shadow-sm">
+                        <div>
+                          <span className="text-sm font-semibold text-gray-700">Total Amount</span>
                         </div>
-                        <div className="mt-3 sm:mt-0 text-right">
-                          <span className="text-[10px] text-gray-400 font-bold uppercase tracking-wider block">Grand Total</span>
+                        <div className="text-right">
                           <span className="text-lg font-bold text-blue-600">₹{invoiceGrandTotal.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</span>
                         </div>
                       </div>
@@ -784,10 +924,27 @@ export default function AdminBookingsPage() {
                               modelName: modelName.trim() || undefined,
                               serialNumber: serialNumber.trim() || undefined,
                             };
+                            // Map invoiceItems to lineItems for DB JSONB storage
+                            const updatedLineItems = invoiceItems.map((item, index) => ({
+                              id: `item_${index}_${Date.now()}`,
+                              serviceCategory: selectedBooking.serviceCategory,
+                              planId: `plan_${index}`,
+                              planName: item.description,
+                              price: item.price,
+                              quantity: item.quantity || 1,
+                              status: 'pending' as const
+                            }));
+
                             const { originalDescription } = parseBookingDescription(selectedBooking.problemDescription);
-                            const updatedDesc = serializeBookingDescription(originalDescription, invoicePayload);
-                            
-                            const res = await updateBookingInvoice(selectedBooking.id, updatedDesc);
+
+                            const res = await updateBookingInvoice(
+                              selectedBooking.id, 
+                              originalDescription,
+                              updatedLineItems,
+                              invoiceSubtotal,
+                              invoiceTax,
+                              invoiceGrandTotal
+                            );
                             if (res.success && res.data) {
                               setBookings(prev => prev.map(b => b.id === selectedBooking.id ? res.data! : b));
                               setSelectedBooking(res.data);
@@ -857,16 +1014,8 @@ export default function AdminBookingsPage() {
                         </div>
                         
                         <div className="border-t border-dashed border-gray-200 pt-3 space-y-1 text-[11px] text-gray-500">
-                          <div className="flex justify-between">
-                            <span>Subtotal</span>
-                            <span>₹{invoiceSubtotal.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</span>
-                          </div>
-                          <div className="flex justify-between">
-                            <span>GST (18%)</span>
-                            <span>₹{invoiceTax.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</span>
-                          </div>
-                          <div className="flex justify-between text-sm font-bold text-blue-600 pt-2 border-t border-gray-100 mt-1">
-                            <span>Grand Total</span>
+                          <div className="flex justify-between text-sm font-bold text-blue-600 pt-1">
+                            <span>Total Amount</span>
                             <span>₹{invoiceGrandTotal.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</span>
                           </div>
                         </div>
@@ -878,7 +1027,21 @@ export default function AdminBookingsPage() {
                           type="button"
                           onClick={() => {
                             const workerName = selectedBooking.assignedWorkerId ? workersMap[selectedBooking.assignedWorkerId] : undefined;
-                            const { invoice } = parseBookingDescription(selectedBooking.problemDescription);
+                            const { invoice: legacyInvoice } = parseBookingDescription(selectedBooking.problemDescription);
+                            
+                            const invoice = legacyInvoice || {
+                              items: (selectedBooking.lineItems || []).map(item => ({
+                                description: item.planName,
+                                price: item.price * item.quantity,
+                                quantity: item.quantity
+                              })),
+                              total: selectedBooking.subtotal || 0,
+                              tax: selectedBooking.tax || 0,
+                              discount: 0,
+                              grandTotal: selectedBooking.grandTotal || 0,
+                              generatedAt: selectedBooking.createdAt
+                            };
+
                             if (invoice) {
                               printInvoice(selectedBooking, invoice, workerName);
                             }
@@ -930,6 +1093,242 @@ export default function AdminBookingsPage() {
               >
                 <Calendar className="w-4 h-4" />
                 Reschedule
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Ad-Hoc Custom Invoice Creator Modal */}
+      {showAdhocModal && (
+        <div className="fixed inset-0 bg-black/60 z-[120] flex items-center justify-center p-4 backdrop-blur-sm overflow-y-auto">
+          <div className="bg-white rounded-3xl shadow-2xl max-w-2xl w-full overflow-hidden animate-in fade-in zoom-in duration-200 my-8">
+            {/* Modal Header */}
+            <div className="relative h-24 bg-gradient-to-r from-blue-600 to-indigo-700 p-6 flex items-end">
+              <button 
+                onClick={() => setShowAdhocModal(false)}
+                className="absolute top-4 right-4 p-2 bg-black/20 hover:bg-black/40 rounded-full text-white transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
+              <h3 className="text-xl font-bold text-white leading-tight flex items-center gap-2">
+                <Receipt className="w-5 h-5" />
+                Create Ad-Hoc Custom Invoice
+              </h3>
+            </div>
+
+            {/* Modal Content */}
+            <div className="p-8 max-h-[70vh] overflow-y-auto custom-scrollbar space-y-6">
+              {/* Customer Info (Optional) */}
+              <section className="space-y-4">
+                <h4 className="text-xs font-bold text-gray-400 uppercase tracking-widest border-b border-gray-100 pb-2">Customer Information (Optional)</h4>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1">Customer Name</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Ramesh Kumar"
+                      value={adhocName}
+                      onChange={(e) => setAdhocName(e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs outline-none focus:border-blue-400 text-gray-700"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1">Phone Number</label>
+                    <input
+                      type="tel"
+                      placeholder="e.g. 9876543210"
+                      value={adhocPhone}
+                      onChange={(e) => setAdhocPhone(e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs outline-none focus:border-blue-400 text-gray-700"
+                    />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1">Address</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. 123, Scheme 2, Alwar"
+                      value={adhocAddress}
+                      onChange={(e) => setAdhocAddress(e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs outline-none focus:border-blue-400 text-gray-700"
+                    />
+                  </div>
+                </div>
+              </section>
+
+              {/* Service & Product Info */}
+              <section className="space-y-4">
+                <h4 className="text-xs font-bold text-gray-400 uppercase tracking-widest border-b border-gray-100 pb-2">Service & Product Details (Optional)</h4>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div>
+                    <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1">Service Category</label>
+                    <select
+                      value={adhocCategory}
+                      onChange={(e) => setAdhocCategory(e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs outline-none focus:border-blue-400 text-gray-700 bg-white"
+                    >
+                      <option value="ac-repair">AC Repair</option>
+                      <option value="refrigerator-repair">Refrigerator</option>
+                      <option value="washing-machine-repair">Washing Machine</option>
+                      <option value="microwave-repair">Microwave</option>
+                      <option value="led-tv-repair">LED TV</option>
+                      <option value="beauty-salon">Beauty Salon</option>
+                      <option value="plumbing">Plumbing</option>
+                      <option value="electrician">Electrician</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1">Invoice Date</label>
+                    <input
+                      type="date"
+                      value={adhocDate}
+                      onChange={(e) => setAdhocDate(e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs outline-none focus:border-blue-400 text-gray-700 bg-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1">Product Name</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Split AC"
+                      value={adhocProduct}
+                      onChange={(e) => setAdhocProduct(e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs outline-none focus:border-blue-400 text-gray-700"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1">Model Name</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. L-100"
+                      value={adhocModel}
+                      onChange={(e) => setAdhocModel(e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs outline-none focus:border-blue-400 text-gray-700"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1">Serial Number</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. SN-987654"
+                      value={adhocSerial}
+                      onChange={(e) => setAdhocSerial(e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs outline-none focus:border-blue-400 text-gray-700"
+                    />
+                  </div>
+                </div>
+              </section>
+
+              {/* Items List Builder */}
+              <section className="space-y-4">
+                <h4 className="text-xs font-bold text-gray-400 uppercase tracking-widest border-b border-gray-100 pb-2">Line Items</h4>
+                
+                {/* List items */}
+                <div className="space-y-2">
+                  {adhocItems.map((item, idx) => (
+                    <div key={idx} className="flex justify-between items-center bg-gray-50 border border-gray-100 px-4 py-2.5 rounded-xl text-xs">
+                      <span className="font-semibold text-gray-700">{item.description}</span>
+                      <div className="flex items-center gap-3">
+                        <span className="font-bold text-gray-900">₹{item.price.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</span>
+                        <button
+                          type="button"
+                          onClick={() => setAdhocItems(prev => prev.filter((_, i) => i !== idx))}
+                          className="text-red-400 hover:text-red-600 transition-colors p-1"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Add dynamic items form */}
+                <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 bg-blue-50/20 p-3 rounded-xl border border-blue-50/50">
+                  <div className="sm:col-span-8">
+                    <label className="block text-[9px] font-bold text-gray-400 uppercase mb-1">Item Description</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Copper Wire, Condenser Repair"
+                      value={newAdhocDesc}
+                      onChange={(e) => setNewAdhocDesc(e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs bg-white outline-none focus:border-blue-400 text-gray-700"
+                    />
+                  </div>
+                  <div className="sm:col-span-3">
+                    <label className="block text-[9px] font-bold text-gray-400 uppercase mb-1">Price (₹)</label>
+                    <input
+                      type="number"
+                      placeholder="Price"
+                      value={newAdhocPrice}
+                      onChange={(e) => setNewAdhocPrice(e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs bg-white outline-none focus:border-blue-400 text-gray-700 font-semibold"
+                    />
+                  </div>
+                  <div className="sm:col-span-1 flex items-end">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!newAdhocDesc.trim() || !newAdhocPrice || Number(newAdhocPrice) < 0) return;
+                        setAdhocItems(prev => [...prev, { description: newAdhocDesc.trim(), price: Number(newAdhocPrice), quantity: 1 }]);
+                        setNewAdhocDesc("");
+                        setNewAdhocPrice("");
+                      }}
+                      className="w-full h-8 flex items-center justify-center bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors p-2 shadow-sm"
+                    >
+                      <Plus className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              </section>
+
+              {/* Grand Total */}
+              <div className="flex justify-between items-center bg-gray-50 border border-gray-100 p-4 rounded-xl shadow-sm">
+                <span className="text-xs font-bold text-gray-500 uppercase">Grand Total:</span>
+                <span className="text-xl font-black text-blue-600">₹{adhocItems.reduce((acc, item) => acc + item.price, 0).toLocaleString("en-IN", { minimumFractionDigits: 2 })}</span>
+              </div>
+            </div>
+
+            {/* Modal Actions */}
+            <div className="p-6 bg-gray-50 border-t border-gray-100 flex gap-4">
+              <button 
+                onClick={() => setShowAdhocModal(false)}
+                className="flex-1 px-4 py-3 rounded-xl bg-white border border-gray-200 text-gray-700 font-bold hover:bg-gray-100 transition-colors"
+              >
+                Cancel
+              </button>
+              <button 
+                disabled={adhocItems.length === 0}
+                onClick={() => {
+                  const mockBooking: any = {
+                    id: `ADHOC-${Math.random().toString(36).substring(2, 9).toUpperCase()}`,
+                    fullName: adhocName.trim() || "Valued Customer",
+                    phoneNumber: adhocPhone.trim() || "N/A",
+                    address: adhocAddress.trim() || "N/A",
+                    city: adhocCity.trim() || "Alwar",
+                    serviceCategory: adhocCategory,
+                    preferredDate: adhocDate,
+                    preferredTime: "N/A"
+                  };
+
+                  const mockInvoice: any = {
+                    items: adhocItems,
+                    total: adhocItems.reduce((acc, item) => acc + item.price, 0),
+                    tax: 0,
+                    discount: 0,
+                    grandTotal: adhocItems.reduce((acc, item) => acc + item.price, 0),
+                    generatedAt: new Date().toISOString(),
+                    productName: adhocProduct.trim() || undefined,
+                    modelName: adhocModel.trim() || undefined,
+                    serialNumber: adhocSerial.trim() || undefined
+                  };
+
+                  printInvoice(mockBooking, mockInvoice);
+                  setShowAdhocModal(false);
+                }}
+                className="flex-1 px-4 py-3 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors flex items-center justify-center gap-2 shadow-lg shadow-blue-200 disabled:opacity-50"
+              >
+                <Printer className="w-4 h-4" />
+                Download PDF
               </button>
             </div>
           </div>

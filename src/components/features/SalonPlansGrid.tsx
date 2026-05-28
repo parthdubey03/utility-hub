@@ -1,10 +1,12 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
-import Link from "next/link";
+import Image from "next/image";
+import { useRouter } from "../../i18n/navigation";
 import { cn } from "@/lib/utils";
 import { formatCurrency } from "@/utils/format";
 import { PricingPlan } from "@/types";
+import { useCartStore } from "@/store/cartStore";
 import {
   Sparkles,
   Scissors,
@@ -13,7 +15,9 @@ import {
   Clock,
   ArrowLeft,
   ChevronRight,
-  Smile
+  Smile,
+  ShoppingBasket,
+  Check
 } from "lucide-react";
 
 interface SalonPlansGridProps {
@@ -78,8 +82,11 @@ export default function SalonPlansGrid({
   subCategoryLabels,
   subCategoryDescs = {}
 }: SalonPlansGridProps) {
-  const isBeautySalon = serviceSlug === "beauty-salon-at-home";
+  const router = useRouter();
+  const addItem = useCartStore((state) => state.addItem);
+  const isBeautySalon = serviceSlug === "beauty-salon";
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [addedPlanId, setAddedPlanId] = useState<string | null>(null);
 
   // Group plans by subcategory
   const categoriesList = useMemo(() => {
@@ -144,10 +151,12 @@ export default function SalonPlansGrid({
                 <div className="w-full">
                   {/* Category Image Header - Flush with top/sides */}
                   <div className="relative w-full aspect-[16/10] overflow-hidden mb-5 border-b border-slate-100/50 shadow-inner bg-slate-50 shrink-0">
-                    <img
+                    <Image
                       src={meta.image}
                       alt={cat.label}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+                      fill
+                      sizes="(max-width: 768px) 100vw, 33vw"
+                      className="object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-950/20 via-transparent to-transparent" />
                     
@@ -258,17 +267,61 @@ export default function SalonPlansGrid({
                   )}
                 </div>
               </div>
-              <Link
-                href={`/book?service=${serviceSlug}&category=${plan.subCategory || ""}&plan=${plan.id}`}
-                className={cn(
-                  "block w-full text-center font-extrabold py-3 rounded-xl transition-all text-xs sm:text-sm shadow-sm",
-                  plan.popular
-                    ? "bg-blue-600 text-white hover:bg-blue-700 shadow-md shadow-blue-600/10"
-                    : "bg-gray-50 text-gray-800 border border-gray-200 hover:bg-gray-100"
-                )}
-              >
-                {detailT.bookNow}
-              </Link>
+              <div className="flex gap-2 w-full">
+                {/* Add to Cart button */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    addItem({
+                      serviceCategory: "beauty-salon",
+                      subCategory: plan.subCategory,
+                      planId: plan.id,
+                      planName: plan.name,
+                      price: plan.price,
+                      duration: plan.duration,
+                    });
+                    setAddedPlanId(plan.id);
+                    setTimeout(() => setAddedPlanId(null), 2000);
+                  }}
+                  className={cn(
+                    "flex-1 text-center font-extrabold py-2.5 rounded-xl transition-all text-xs border flex items-center justify-center gap-1.5 active:scale-[0.98] shadow-sm",
+                    addedPlanId === plan.id
+                      ? "bg-green-50 border-green-500 text-green-600"
+                      : "bg-white border-blue-600 text-blue-600 hover:bg-blue-50"
+                  )}
+                >
+                  {addedPlanId === plan.id ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 shrink-0" />
+                      <span>Added</span>
+                    </>
+                  ) : (
+                    <>
+                      <ShoppingBasket className="w-3.5 h-3.5 shrink-0" />
+                      <span>Add</span>
+                    </>
+                  )}
+                </button>
+
+                {/* Book Now button */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    addItem({
+                      serviceCategory: "beauty-salon",
+                      subCategory: plan.subCategory,
+                      planId: plan.id,
+                      planName: plan.name,
+                      price: plan.price,
+                      duration: plan.duration,
+                    });
+                    router.push("/book");
+                  }}
+                  className="flex-1 text-center font-extrabold py-2.5 rounded-xl transition-all text-xs bg-blue-600 text-white hover:bg-blue-700 shadow-md shadow-blue-600/10 active:scale-[0.98]"
+                >
+                  Book Now
+                </button>
+              </div>
             </div>
           </div>
         ))}

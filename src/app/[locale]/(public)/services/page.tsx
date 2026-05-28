@@ -106,7 +106,7 @@ export default function ServicesPage() {
                 <div className="relative h-48 overflow-hidden">
                   <Image
                     src={service.image}
-                    alt={servicesT(`${service.slug}.title` as any)}
+                    alt={servicesT.has(`${service.slug}.title`) ? servicesT(`${service.slug}.title` as any) : service.slug}
                     fill
                     className="object-cover group-hover:scale-105 transition-transform duration-500"
                   />
@@ -120,10 +120,10 @@ export default function ServicesPage() {
 
                 <div className="p-5">
                   <h3 className="font-bold text-gray-900 mb-1.5 group-hover:text-blue-600 transition-colors">
-                    {servicesT(`${service.slug}.title` as any)}
+                    {servicesT.has(`${service.slug}.title`) ? servicesT(`${service.slug}.title` as any) : service.slug}
                   </h3>
                   <p className="text-gray-500 text-sm mb-4 line-clamp-2">
-                    {servicesT(`${service.slug}.description` as any)}
+                    {servicesT.has(`${service.slug}.description`) ? servicesT(`${service.slug}.description` as any) : service.description}
                   </p>
 
                   <div className="flex items-center justify-between border-t border-gray-100 pt-4">

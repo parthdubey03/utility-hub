@@ -3,7 +3,7 @@ import { Service } from '../types';
 export const mockServices: Service[] = [
   {
     id: '1',
-    slug: 'ac-repair-service',
+    slug: 'ac-repair',
     title: 'AC Repair & Service',
     category: 'ac-repair',
     description: 'Professional AC maintenance, repair & gas refill',
@@ -256,7 +256,7 @@ export const mockServices: Service[] = [
   },
   {
     id: '6',
-    slug: 'beauty-salon-at-home',
+    slug: 'beauty-salon',
     title: 'Salon at Home',
     category: 'beauty-salon',
     description: 'Premium salon services at your doorstep',
@@ -321,6 +321,33 @@ export const mockServices: Service[] = [
 
       // 2. Hair Care
       {
+        id: 'salon-hair-cut',
+        name: 'Hair Cutting',
+        desc: 'Professional haircut and hair styling by verified stylists.',
+        price: 550,
+        popular: false,
+        subCategory: 'hair-care',
+        duration: '30 mins'
+      },
+      {
+        id: 'salon-head-massage',
+        name: 'Head Massage',
+        desc: 'Relaxing head massage with premium nourishing hair oil to relieve stress.',
+        price: 350,
+        popular: false,
+        subCategory: 'hair-care',
+        duration: '20 mins'
+      },
+      {
+        id: 'salon-hair-colour-mehendi',
+        name: 'Hair Colour / Mehendi Application',
+        desc: 'Professional hair color or henna/mehendi application (only application, color/henna to be provided by client).',
+        price: 700,
+        popular: false,
+        subCategory: 'hair-care',
+        duration: '45 mins'
+      },
+      {
         id: 'salon-hair-spa',
         name: 'Hair Spa & Deep Conditioning',
         desc: 'Deep nourishing hair mask with steam and relaxing scalp massage.',
@@ -384,6 +411,96 @@ export const mockServices: Service[] = [
         popular: false,
         subCategory: 'facials',
         duration: '20 mins'
+      },
+      {
+        id: 'salon-facial-casmara-goji',
+        name: 'Casmara Goji Treatment',
+        desc: 'Premium high-end antioxidant facial treatment using premium Casmara Goji peel-off mask.',
+        price: 3500,
+        popular: false,
+        subCategory: 'facials',
+        duration: '75 mins'
+      },
+      {
+        id: 'salon-facial-vlcc-fruit',
+        name: 'VLCC / Fruit Facial',
+        desc: 'Natural fruit extract facial treatment by VLCC to refresh and hydrate dull skin.',
+        price: 800,
+        popular: false,
+        subCategory: 'facials',
+        duration: '45 mins'
+      },
+      {
+        id: 'salon-facial-anti-tan',
+        name: 'Anti Tan Facial',
+        desc: 'Specialized tan clearing facial that restores natural skin glow and removes sun damage.',
+        price: 999,
+        popular: false,
+        subCategory: 'facials',
+        duration: '50 mins'
+      },
+      {
+        id: 'salon-facial-o3-shine-glow',
+        name: 'Sine Glow by O3 Facial',
+        desc: 'Oxygenating skin restoration and shine glow treatment by O3+.',
+        price: 1999,
+        popular: false,
+        subCategory: 'facials',
+        duration: '60 mins'
+      },
+      {
+        id: 'salon-facial-insta-glow',
+        name: 'Insta Glow Facial',
+        desc: 'Instant glow facial for rapid radiance and skin brightening before parties or events.',
+        price: 1050,
+        popular: false,
+        subCategory: 'facials',
+        duration: '40 mins'
+      },
+      {
+        id: 'salon-facial-o3-anti-aging',
+        name: 'Anti Aging by O3',
+        desc: 'Professional age-defying skin treatment to reduce fine lines and firm facial tissues.',
+        price: 1199,
+        popular: false,
+        subCategory: 'facials',
+        duration: '60 mins'
+      },
+      {
+        id: 'salon-facial-lotus-gold',
+        name: 'LOTUS Gold Facial',
+        desc: 'Luxurious skin glow and hydration facial using premium Lotus Gold kit.',
+        price: 999,
+        popular: false,
+        subCategory: 'facials',
+        duration: '50 mins'
+      },
+      {
+        id: 'salon-facial-lotus-pearl',
+        name: 'Lotus Pearl Facial',
+        desc: 'Skin whitening and uniform glow therapy using natural Lotus Pearl kit.',
+        price: 950,
+        popular: false,
+        subCategory: 'facials',
+        duration: '50 mins'
+      },
+      {
+        id: 'salon-facial-sara-diamond',
+        name: 'Diamond Glow by Sara',
+        desc: 'Diamond dust infused skin exfoliation and intense glow facial by Sara.',
+        price: 1250,
+        popular: false,
+        subCategory: 'facials',
+        duration: '60 mins'
+      },
+      {
+        id: 'salon-facial-sara-golden',
+        name: 'Golden Glow by Sara',
+        desc: 'Shine enhancement and restorative golden glow facial treatment by Sara.',
+        price: 1250,
+        popular: false,
+        subCategory: 'facials',
+        duration: '60 mins'
       },
 
       // 4. Manicure & Pedicure
@@ -474,7 +591,7 @@ export const mockServices: Service[] = [
   },
   {
     id: '7',
-    slug: 'plumbing-services',
+    slug: 'plumbing',
     title: 'Plumbing Services',
     category: 'plumbing',
     description: 'Certified plumbers for all household needs',
@@ -502,7 +619,7 @@ export const mockServices: Service[] = [
   },
   {
     id: '8',
-    slug: 'electrician-services',
+    slug: 'electrician',
     title: 'Electrician Services',
     category: 'electrician',
     description: 'Certified electricians for all home needs',

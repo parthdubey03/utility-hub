@@ -5,11 +5,11 @@ import { Phone, Mail, MapPin, Instagram, Wrench, CheckCircle } from 'lucide-reac
 import { useTranslations } from 'next-intl';
 
 const serviceLinks = [
-  { slug: 'ac-repair-service', href: '/services/ac-repair-service' },
+  { slug: 'ac-repair', href: '/services/ac-repair' },
   { slug: 'refrigerator-repair', href: '/services/refrigerator-repair' },
   { slug: 'washing-machine-repair', href: '/services/washing-machine-repair' },
-  { slug: 'electrician-services', href: '/services/electrician-services' },
-  { slug: 'plumbing-services', href: '/services/plumbing-services' },
+  { slug: 'electrician', href: '/services/electrician' },
+  { slug: 'plumbing', href: '/services/plumbing' },
 ];
 
 export default function Footer() {
@@ -54,7 +54,9 @@ export default function Footer() {
               {serviceLinks.map(s => (
                 <li key={s.href}>
                   <Link href={s.href as any} className="text-sm text-gray-400 hover:text-blue-400 transition-colors">
-                    {servicesT(`${s.slug}.title` as any)}
+                    {servicesT.has(`${s.slug}.title`)
+                      ? servicesT(`${s.slug}.title` as any)
+                      : s.slug}
                   </Link>
                 </li>
               ))}

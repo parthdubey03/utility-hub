@@ -129,7 +129,7 @@
     }
   },
   "services": {
-    "ac-repair-service": {
+    "ac-repair": {
       "title": "AC Repair & Service",
       "description": "Professional AC maintenance, repair & gas refill"
     },
@@ -149,15 +149,15 @@
       "title": "LED TV Repair",
       "description": "On-site TV repair for all brands"
     },
-    "beauty-salon-at-home": {
+    "beauty-salon": {
       "title": "Salon at Home",
       "description": "Premium waxing, mani-pedi & massage at home"
     },
-    "plumbing-services": {
+    "plumbing": {
       "title": "Plumbing Services",
       "description": "Certified plumbers for all household needs"
     },
-    "electrician-services": {
+    "electrician": {
       "title": "Electrician Services",
       "description": "Certified electricians for all home needs"
     }
@@ -250,6 +250,19 @@
       "makeup": "Elegant makeover and bridal draping combos"
     },
     "salonBackToCategories": "Back to Categories",
-    "salonServicesCount": "services"
+    "salonServicesCount": "services",
+    "addToCart": "Add to Cart",
+    "addedToCart": "Added to Cart"
+  },
+  "cart": {
+    "title": "Your Shopping Cart",
+    "emptyTitle": "Your Cart is Empty",
+    "emptyDesc": "Add standard services to your cart to begin booking!",
+    "browseServices": "Browse Services",
+    "totalAmount": "Total Amount",
+    "checkout": "Proceed to Book",
+    "addToCart": "Add to Cart",
+    "addedToCart": "Added to Cart",
+    "createAdhocInvoice": "Create Ad-Hoc Invoice"
   }
 }
